@@ -15,8 +15,8 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Assistant I built the feature with (tool) | Claude Code (Anthropic), in a cloud session linked to my GitHub repository |
 | Its exact model (with its version, or `not displayed`) | Configured as `claude-sonnet-5-5`; the model actually serving a turn can differ, so the exact serving model was `not displayed` |
-| Assistant I reviewed with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
+| Assistant I reviewed with (tool) | ChatGPT (a separate fresh chat) |
+| Its exact model (with its version, or `not displayed`) | ChatGPT 6, as I recorded it; the exact model string was `not displayed` to me |
 | Starting point (`week-10` or `week-08`) | week-10 (the app code only; see the note below) |
 | Baseline commit — the checkpoint of Part 0 | f84af85 |
 | Where I ran the tests (Bolt terminal / my computer / Codespace) | Codespace |
@@ -323,11 +323,11 @@ Where it ran, how you made sure it could not edit, and what you gave it (the dif
 
 <!-- Write below this line -->
 
-TODO (me, before submitting): the reviewer tool and its exact model: ______ . It was a normal chat where I pasted or
-attached text only, so it had no access to my repository and could not edit files. I gave it `review_package.md`: the
-review prompt, the criteria F1-F5 and AC1-AC6, `AGENTS.md`, `week-11/README.md` and the output of
-`git diff f84af85 HEAD -- week-11/app` (the state at commit 84f5fab, before the fixes). The package was assembled by
-Claude Code; I attached it to the chat and sent the prompt below as the message.
+The reviewer was ChatGPT, model recorded as ChatGPT 6 (the exact model string was not displayed to me), in a separate
+fresh chat. It was a normal chat where I gave it text only, so it had no access to my repository and could not edit
+files. I gave it the contents of `review_package.md`: the review prompt, the criteria F1-F5 and AC1-AC6, `AGENTS.md`,
+`week-11/README.md` and the output of `git diff f84af85 HEAD -- week-11/app` (the state at commit 84f5fab, before the
+fixes). The package was assembled by Claude Code.
 
 ### 7.2 The review prompt and the answer
 
