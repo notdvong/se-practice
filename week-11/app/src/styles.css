@@ -93,3 +93,15 @@ input[type='time']:focus { border-color: #7795f1; box-shadow: 0 0 0 3px #edf2ff;
   .time-row { gap: 7px; }
   h1 { font-size: 43px; }
 }
+
+.explain-block { margin-top: 14px; }
+.explain-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.explain-button { min-height: 40px; padding: 0 16px; border: 1px solid #c9d6f5; border-radius: 9px; background: #f0f5ff; color: #2a4fbf; font-weight: 700; font-size: 12px; cursor: pointer; }
+.explain-button:hover:not(:disabled) { background: #e3ebff; }
+.explain-button:disabled { opacity: .55; cursor: not-allowed; }
+.explain-simulate { display: inline-flex; align-items: center; gap: 8px; color: #5b6a82; font-size: 11px; cursor: pointer; }
+.explain-card { margin-top: 12px; padding: 14px 16px; border: 1px dashed #b9c7e6; border-radius: 12px; background: #fafcff; }
+.explain-card.fallback { border-color: #e2c98a; background: #fffbf1; }
+.explain-card.rejected { border-color: #e3b1b1; background: #fff6f6; }
+.explain-card p { margin: 6px 0 0; color: #33425c; font-size: 13px; line-height: 1.55; }
+.generated-label { font-size: 10px; font-weight: 700; letter-spacing: .6px; color: #6a7893; }

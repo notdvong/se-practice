@@ -1,5 +1,8 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { canBook, type Booking } from './booking';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { availabilityReason, canBook, type Booking } from './booking';
+import { explainAvailability, mockAdapter, mockFailingAdapter, type ExplainInput, type ExplainResult } from './explain';
+
+const ROOM_LABEL = 'Room A-101';
 
 const INITIAL_BOOKINGS: Booking[] = [
   { start: 660, end: 720 },
@@ -24,6 +27,12 @@ export default function App() {
   const [blocked, setBlocked] = useState(false);
   const [result, setResult] = useState<'idle' | 'available' | 'unavailable'>('idle');
   const [message, setMessage] = useState('Choose a time and check availability.');
+  // The request the checker decided on. The explanation always describes this, never the live form values.
+  const [decided, setDecided] = useState<ExplainInput | null>(null);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [explaining, setExplaining] = useState(false);
+  const [explanation, setExplanation] = useState<ExplainResult | null>(null);
+  const explainRun = useRef(0);
 
   const bookings = useMemo(() => INITIAL_BOOKINGS.map((booking) => ({ ...booking })), []);
 
@@ -32,8 +41,16 @@ export default function App() {
     const startMinutes = toMinutes(start);
     const endMinutes = toMinutes(end);
     const nowMinutes = toMinutes(now);
+    const request = { start: startMinutes, end: endMinutes, now: nowMinutes, blocked, bookings };
+    const isAvailable = canBook(request);
 
-    if (!canBook({ start: startMinutes, end: endMinutes, now: nowMinutes, blocked, bookings })) {
+    // A new check invalidates any earlier explanation, including one still being requested.
+    explainRun.current += 1;
+    setExplaining(false);
+    setExplanation(null);
+    setDecided({ roomLabel: ROOM_LABEL, start, end, isAvailable, reasonCode: availabilityReason(request) });
+
+    if (!isAvailable) {
       setResult('unavailable');
       setMessage('This time is unavailable. Check the time range, room status and existing bookings.');
       return;
@@ -41,6 +58,16 @@ export default function App() {
 
     setResult('available');
     setMessage('The room is available for this time. No booking has been created or saved.');
+  }
+
+  async function explainDecision() {
+    if (!decided) return;
+    const run = ++explainRun.current;
+    setExplaining(true);
+    const outcome = await explainAvailability(decided, simulateFailure ? mockFailingAdapter : mockAdapter);
+    if (run !== explainRun.current) return; // a newer check or click replaced this request
+    setExplanation(outcome);
+    setExplaining(false);
   }
 
   return (
@@ -114,6 +141,40 @@ export default function App() {
               <strong>{result === 'available' ? 'Available' : result === 'unavailable' ? 'Unavailable' : 'Ready when you are'}</strong>
               <p>{message}</p>
             </div>
+          </div>
+
+          <div className="explain-block">
+            <div className="explain-actions">
+              <button className="explain-button" type="button" onClick={explainDecision} disabled={!decided || explaining}>
+                {explaining ? 'Explaining…' : 'Explain availability'}
+              </button>
+              <label className="explain-simulate">
+                <input type="checkbox" checked={simulateFailure} onChange={(event) => setSimulateFailure(event.target.checked)} />
+                <span>Simulate API failure</span>
+              </label>
+            </div>
+            {explanation && (
+              <div className={`explain-card ${explanation.source}`} role="status" aria-live="polite">
+                {explanation.source === 'adapter' && (
+                  <>
+                    <span className="generated-label">Generated explanation (mock), not a booking decision</span>
+                    <p>{explanation.explanation}</p>
+                  </>
+                )}
+                {explanation.source === 'fallback' && (
+                  <>
+                    <span className="generated-label">Standard message: the generated explanation was not available, not a booking decision</span>
+                    <p>{explanation.explanation}</p>
+                  </>
+                )}
+                {explanation.source === 'rejected' && (
+                  <>
+                    <span className="generated-label">No explanation generated</span>
+                    <p>The request could not be explained: {explanation.detail}.</p>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
