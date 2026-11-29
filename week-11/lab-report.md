@@ -626,9 +626,22 @@ index 90909f6..f60684f 100644
 The real output of the **full** suite after both fixes: the old booking tests and the feature tests
 together. Every test must pass.
 
+The real output of `npx vitest run` on the latest `week-11` (after both fixes; the Codespace had pulled `aa57d22`):
+15 booking tests and 17 explanation tests, 32 in all.
+
 ```text
-(paste here)
+ RUN  v2.1.8 /workspaces/se-practice/week-11/app
+
+ ✓ src/booking.test.ts (15)
+ ✓ src/explain.test.ts (17)
+
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Start at  10:45:56
+   Duration  733ms (transform 103ms, setup 0ms, collect 110ms, tests 90ms, environment 0ms, prepare 174ms)
 ```
+
+`npm run build` on the same code also passed (`tsc --noEmit && vite build`, 30 modules transformed).
 
 ### 8.4 Ready for demonstration?
 
