@@ -432,7 +432,7 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V1 | Reviewer F-01: an explanation that invents a person or a booking event passes `validateOutput` | correctness | high | `app/src/explain.ts` | Ran the real `explain.ts` with a fake adapter that returns "Room A-101 is available because John's reservation was cancelled." for an available request: result source `adapter`, so it was shown. Then test `V1 F2: ...` failed on the old code. | confirmed | reviewer |
 | V2 | Reviewer F-02: inverted intervals such as 12:30-12:00 are accepted as input | correctness | medium | `app/src/explain.ts` | `validateInput` does return `null` for 12:30-12:00 with `invalid_time`, but that is required: case E4 in the README expects an invalid time to be explained, and my test E4 depends on it. Rejecting `start >= end` would break E4. | unsupported | reviewer |
-| V3 | Reviewer F-03: `timeoutMs` is not validated | maintainability | low | `app/src/explain.ts` | Ran a 50 ms adapter with `timeoutMs` set to NaN, -1, 0 and Infinity: every one ended in the fallback (`timeout`), so it fails safe and never hangs. Only code, not the UI, can set it; the page uses the 2000 ms default. | confirmed (low) | reviewer |
+| V3 | Reviewer F-03: `timeoutMs` is not validated | maintainability | low | `app/src/explain.ts` | Ran a 50 ms adapter with `timeoutMs` set to NaN, -1, 0 and Infinity: every one ended in the fallback (`timeout`), so it fails safe and never hangs. Only code, not the UI, can set it; the page uses the 2000 ms default. | confirmed | reviewer |
 | V4 | Reviewer F-04: keyword checks can miss a contradictory explanation | correctness | medium | `app/src/explain.ts` | The reviewer's own example ("The room is unavailable, but it is free.") is rejected, because `is free` matches. The weakness is still real: "Room A-101 is unavailable, but you can use it right away." and "... It is open for booking." both passed `validateOutput` for an overlap. Test `V4 F2: ...` failed on the old code. | confirmed | reviewer |
 
 ### 7.4 My own inspection, and the linter
@@ -479,7 +479,7 @@ TODO (me): paste the real failing Vitest output of `git checkout c39447b` here.
 
 The diff (`git show e40e87a`):
 
-```diff
+```text
 diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
 index 32313d6..90909f6 100644
 --- a/week-11/app/src/explain.ts
@@ -546,7 +546,7 @@ TODO (me): this is the same failing run as in 8.1 (both V1 and V4 fail there).
 
 The diff (`git show eb1c462`):
 
-```diff
+```text
 diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
 index 90909f6..f60684f 100644
 --- a/week-11/app/src/explain.ts
