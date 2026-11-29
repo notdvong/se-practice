@@ -323,18 +323,103 @@ Where it ran, how you made sure it could not edit, and what you gave it (the dif
 
 <!-- Write below this line -->
 
+TODO (me, before submitting): the reviewer tool and its exact model: ______ . It was a normal chat where I pasted or
+attached text only, so it had no access to my repository and could not edit files. I gave it `review_package.md`: the
+review prompt, the criteria F1-F5 and AC1-AC6, `AGENTS.md`, `week-11/README.md` and the output of
+`git diff f84af85 HEAD -- week-11/app` (the state at commit 84f5fab, before the fixes). The package was assembled by
+Claude Code; I attached it to the chat and sent the prompt below as the message.
+
 ### 7.2 The review prompt and the answer
 
 What you sent, exactly (the deck's prompt):
 
 ```text
-(paste here)
+Act as a read-only agentic code reviewer. Inspect the proposed diff in context, repository instructions, and tests. Review correctness, security, maintainability, and performance. For each issue, provide severity, affected file, evidence, reproduction or verification method, and a minimal recommendation. Do not edit files. Clearly distinguish confirmed findings from hypotheses.
 ```
 
-The reviewer's answer, pasted unedited:
+The reviewer's answer, pasted unedited (its tables lost their layout when I copied them from the chat):
 
 ```text
-(paste here)
+Code review: Week 11 — Explain Availability
+Changes requested
+Read-only review
+
+Review scope: git diff f84af85 -- week-11/app, the supplied AGENTS.md, README, acceptance criteria and proposed tests.
+
+Important limitation: The submission contains a pasted diff, not a complete checkout of the repository. I inspected the available code and test definitions, but could not independently execute Vitest, TypeScript compilation, ESLint or the production build. Findings below are therefore based on code-level evidence, not claims of successful runtime reproduction.
+
+1. Findings
+
+F-01 — Invented booking details can pass validation
+High
+Confirmed · Correctness / Security
+File: week-11/app/src/explain.ts
+Evidence:
+validateOutput() checks: whether the explanation is empty; whether it exceeds 280 characters; whether it contains more than two sentences; whether it contradicts the availability status; whether it mentions an unrequested time.
+However, it does not verify whether the explanation contains invented booking details.
+For example, this output could pass validation for an available room:
+Room A-101 is available because John's reservation was cancelled.
+The output contains no contradictory status or additional time, but invents a person and a cancellation.
+Verification: Create an adapter returning the example above and call explainAvailability() with an available request.
+Recommendation: Strengthen output validation or constrain generated explanations to approved reason-specific templates. Add a test for invented people and booking events.
+
+F-02 — Inverted time intervals are accepted as valid input
+Medium
+Confirmed · Correctness
+File: week-11/app/src/explain.ts
+Evidence:
+validateInput() checks the format of start and end independently:
+if (typeof start !== 'string' || !TIME_PATTERN.test(start)) return 'start must be HH:MM';
+if (typeof end !== 'string' || !TIME_PATTERN.test(end)) return 'end must be HH:MM';
+It never checks whether the start is earlier than the end.
+Consequently, an input containing { start: '12:30', end: '12:00', isAvailable: false, reasonCode: 'invalid_time' } passes input validation and reaches the adapter.
+The deterministic checker may have produced the reason code correctly, but the explanation module does not independently reject this malformed interval.
+Verification: Call validateInput() with the example above. It returns null.
+Recommendation: Compare parsed start and end minutes and reject start >= end before calling the adapter.
+
+F-03 — Timeout configuration is not validated
+Medium
+Confirmed · Reliability / Maintainability
+File: week-11/app/src/explain.ts
+Evidence:
+explainAvailability() accepts an externally supplied timeoutMs: timeoutMs: number = DEFAULT_TIMEOUT_MS
+It passes this value directly to setTimeout().
+There is no check that the value is positive, finite or within a reasonable maximum.
+For example, a negative timeout or NaN does not produce the intended timeout behaviour.
+Verification: Call the function with timeoutMs = -1 or NaN and inspect the result.
+Recommendation: Validate timeout configuration and use a safe default when the supplied value is invalid.
+
+F-04 — Output validation can miss contradictory explanations
+Medium
+Confirmed · Correctness
+File: week-11/app/src/explain.ts
+Evidence:
+The unavailable-status check relies on regular expressions:
+} else if (!SAYS_UNAVAILABLE.test(explanation) || CLAIMS_AVAILABLE.test(explanation)) { return 'explanation does not agree with status: unavailable'; }
+These expressions detect selected phrases, not the actual meaning of a sentence.
+For example: The room is unavailable, but it is free.
+This contains an unavailable indicator but does not match CLAIMS_AVAILABLE, because that expression only checks selected verb constructions.
+Such a contradictory explanation can pass the validator.
+Verification: Pass the example to validateOutput() with isAvailable: false and reasonCode: 'overlap'.
+Recommendation: Prefer deterministic reason-specific output templates or a stricter validation strategy instead of relying on a few keyword expressions.
+
+2. Positive observations
+Deterministic decisions: canBook remains the authority. Booking data: explanation code does not modify bookings. Overlap rules: half-open interval comparison is preserved. Failure handling: adapter exceptions produce fallback explanations. Timeout: Promise.race() prevents waiting indefinitely for an adapter response. API security: no browser-side API key or provider SDK appears in the supplied diff. React rendering: explanation text is rendered as React text, not injected HTML. UI status: generated explanations are labelled separately from booking status. Async handling: explainRun prevents an outdated explanation from replacing a newer decision. The refactoring of isSlotAvailable() into availabilityReason() preserves the original boolean decision logic visible in the diff.
+
+3. Tests assessment
+The proposed explain.test.ts contains 15 tests. The nine required cases (E1-E9) are represented. Additional tests cover contradictory status, invented times, excessive sentences, unchanged booking decisions and inconsistent reason codes.
+Missing regression tests: 1. An explanation inventing a person's name or a cancelled booking. 2. An inverted interval reaching the adapter. 3. A contradictory sentence that bypasses the keyword validator. 4. Invalid timeout configuration.
+
+4. Acceptance criteria
+F1 Satisfied by diff. F2 Needs improvement. F3 Partial. F4 Satisfied by code inspection. F5 Satisfied by diff. AC1-AC5 Preserved by visible refactor. AC6 Not independently verified (needs an actual browser check).
+
+5. Recommended repair priority
+1. F-01. 2. F-04. 3. F-02. 4. F-03.
+
+6. Final verdict
+Not ready for acceptance. The overall architecture is appropriate, the deterministic checker remains authoritative, and the test suite covers the required scenarios. However, the output validator does not fully enforce F2, and input validation has a gap under F3. Recommended action: Fix F-01 and F-04 first, add regression tests, then rerun the complete booking and explanation suites.
+Verification still required before merging: npm run test:unit; npm run build; npm run lint; python tests/check_feature.py
+No files were edited, and no tests are claimed to have been executed.
 ```
 
 ### 7.3 The findings, verified
@@ -345,9 +430,10 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 
 | ID | Finding (short) | Category | Severity | File | How I verified it | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 | | | | | | | |
-| V2 | | | | | | | |
-| V3 | | | | | | | |
+| V1 | Reviewer F-01: an explanation that invents a person or a booking event passes `validateOutput` | correctness | high | `app/src/explain.ts` | Ran the real `explain.ts` with a fake adapter that returns "Room A-101 is available because John's reservation was cancelled." for an available request: result source `adapter`, so it was shown. Then test `V1 F2: ...` failed on the old code. | confirmed | reviewer |
+| V2 | Reviewer F-02: inverted intervals such as 12:30-12:00 are accepted as input | correctness | medium | `app/src/explain.ts` | `validateInput` does return `null` for 12:30-12:00 with `invalid_time`, but that is required: case E4 in the README expects an invalid time to be explained, and my test E4 depends on it. Rejecting `start >= end` would break E4. | unsupported | reviewer |
+| V3 | Reviewer F-03: `timeoutMs` is not validated | maintainability | low | `app/src/explain.ts` | Ran a 50 ms adapter with `timeoutMs` set to NaN, -1, 0 and Infinity: every one ended in the fallback (`timeout`), so it fails safe and never hangs. Only code, not the UI, can set it; the page uses the 2000 ms default. | confirmed (low) | reviewer |
+| V4 | Reviewer F-04: keyword checks can miss a contradictory explanation | correctness | medium | `app/src/explain.ts` | The reviewer's own example ("The room is unavailable, but it is free.") is rejected, because `is free` matches. The weakness is still real: "Room A-101 is unavailable, but you can use it right away." and "... It is open for booking." both passed `validateOutput` for an overlap. Test `V4 F2: ...` failed on the old code. | confirmed | reviewer |
 
 ### 7.4 My own inspection, and the linter
 
@@ -356,36 +442,136 @@ caught and which it could not:
 
 <!-- Write below this line -->
 
+What was checked by running code, not by reading the review: I reproduced all four findings against the real
+`explain.ts` with a small Node script and fake adapters. That showed that V1 and V4 are real, that V2 is the behaviour
+test E4 requires, and that the reviewer's own V4 example was in fact already caught. The reviewer also said it could not
+run anything, so it could not have found that.
+
+A linter such as ESLint would not have caught V1 or V4: they are about the meaning of generated text, not about syntax.
+It would have flagged an unused variable (the old `CLAIMS_AVAILABLE` after the V4 fix), and `tsc` already checks that.
+
+TODO (me): add what I checked myself, in my own words (for example reading `explain.ts` and `App.tsx`, and trying the
+page with an overlap, a blocked room and a past time).
+
 ---
 
 ## 8. Task 7 — repair and regression-test
 
 ### 8.1 The first fix
 
-**Finding:** V?
+**Finding:** V1
 
-**Why it is necessary:**
+**Why it is necessary:** the whole point of the feature is that the model only explains the checker's decision. An answer
+that names a person or a cancelled reservation shows the student a booking fact that does not exist, and the old
+`validateOutput` let it through. F2 says "no invented booking details".
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** the reviewer suggested "approved reason-specific templates".
+I rejected that: a template-only output makes the model pointless, and the mock and fallback already are templates.
+I added a stricter check instead: reject booking-event words (cancel, reservation, professor ...), possessives such as
+"John's", and capitalised words that are not part of the room label. It is a heuristic and it can still miss a clever
+invention; I did not claim otherwise. Anything it rejects falls back to the safe text.
 
-The diff (`git diff`):
+Before the fix (test commit `c39447b`, test `V1 F2: an answer that invents a person or a booking event is replaced by the fallback`):
 
 ```text
-(paste here)
+TODO (me): paste the real failing Vitest output of `git checkout c39447b` here.
+```
+
+The diff (`git show e40e87a`):
+
+```diff
+diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
+index 32313d6..90909f6 100644
+--- a/week-11/app/src/explain.ts
++++ b/week-11/app/src/explain.ts
+@@ -113,6 +113,23 @@ const SAYS_UNAVAILABLE =
+ const SAYS_AVAILABLE = /\b(available|free)\b/i;
+ const CLAIMS_AVAILABLE = /\b(is|are|looks|seems|remains) (available|free)\b/i;
+ 
++// V1: words that name a booking event or a person's role. None of them is in the input, so none may appear.
++const BOOKING_DETAIL =
++  /\b(cancel\w*|reserv\w*|reschedul\w*|moved|professor|lecturer|teacher|instructor|exam|lecture|class|meeting|event)\b/i;
++const POSSESSIVE = /\b(?!(?:it|that|there|here|what|let|who|he|she)['’]s\b)[A-Za-z]+['’]s\b/i;
++
++/** A capitalised word inside a sentence that is not part of the room label: probably a person or a place. */
++function inventedName(explanation: string, roomLabel: string): string | null {
++  const known = new Set(roomLabel.split(/[^A-Za-z0-9-]+/).filter(Boolean).map((word) => word.toLowerCase()));
++  for (const sentence of explanation.split(/(?<=[.!?])\s+/)) {
++    const words = sentence.match(/[A-Za-z][A-Za-z'’-]*/g) ?? [];
++    for (const word of words.slice(1)) {
++      if (/^[A-Z][a-z]/.test(word) && !known.has(word.toLowerCase())) return word;
++    }
++  }
++  return null;
++}
++
+ /** Returns a problem description, or null when the model output may be shown. */
+ export function validateOutput(output: unknown, input: ExplainInput): string | null {
+   if (typeof output !== 'object' || output === null) return 'output is not an object';
+@@ -131,6 +148,13 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
+     if (!allowed.has(normalised)) return `explanation names ${time}, which is not in the request`;
+   }
+ 
++  // V1: no booking detail that is not in the request (a person, a cancellation, a reservation ...).
++  if (BOOKING_DETAIL.test(explanation) || POSSESSIVE.test(explanation)) {
++    return 'explanation names a booking detail that is not in the request';
++  }
++  const name = inventedName(explanation, input.roomLabel);
++  if (name) return `explanation names ${name}, which is not in the request`;
++
+   // Agreement with the deterministic status.
+   if (input.isAvailable) {
+     if (!SAYS_AVAILABLE.test(explanation) || SAYS_UNAVAILABLE.test(explanation)) {
 ```
 
 ### 8.2 The second fix
 
-**Finding:** V?
+**Finding:** V4
 
-**Why it is necessary:**
+**Why it is necessary:** F2 also says the explanation must agree with the decision. The old check only rejected a few
+phrases like "is available / is free", so "unavailable, but you can use it right away" or "It is open for booking" went
+through and would tell a student to use a room the checker had refused.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** the reviewer again suggested templates, which I rejected for
+the same reason as in V1. It also used the example "The room is unavailable, but it is free", which the old code already
+rejected, so I tested the real gap with different sentences. My fix removes the negated phrases ("unavailable", "not
+available" ...) and then rejects any remaining available / free / open / "you can use" / "can be booked". It can reject a
+harmless sentence; that is safe, because the user then sees the standard fallback.
 
-The diff (`git diff`):
+Before the fix (test commit `c39447b`, test `V4 F2: an unavailable status with a sentence that still invites booking is replaced by the fallback`):
 
 ```text
-(paste here)
+TODO (me): this is the same failing run as in 8.1 (both V1 and V4 fail there).
+```
+
+The diff (`git show eb1c462`):
+
+```diff
+diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
+index 90909f6..f60684f 100644
+--- a/week-11/app/src/explain.ts
++++ b/week-11/app/src/explain.ts
+@@ -111,7 +111,10 @@ function countSentences(text: string): number {
+ const SAYS_UNAVAILABLE =
+   /\b(unavailable|not available|isn't available|is not available|can't|cannot|not free|isn't free|is blocked|conflict|overlap)/i;
+ const SAYS_AVAILABLE = /\b(available|free)\b/i;
+-const CLAIMS_AVAILABLE = /\b(is|are|looks|seems|remains) (available|free)\b/i;
++// V4: for an unavailable status, once the negated phrases are removed, nothing may still say or suggest the room can be used.
++const NEGATED_AVAILABLE = /\b(unavailable|not available|isn't available|is not available|not free|isn't free)\b/gi;
++const INVITES_USE =
++  /\b(available|free|open|bookable|go ahead|(?:you|students?) can (?:use|book|take|reserve)|can be (?:booked|used|reserved))\b/i;
+ 
+ // V1: words that name a booking event or a person's role. None of them is in the input, so none may appear.
+ const BOOKING_DETAIL =
+@@ -160,7 +163,7 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
+     if (!SAYS_AVAILABLE.test(explanation) || SAYS_UNAVAILABLE.test(explanation)) {
+       return 'explanation does not agree with status: available';
+     }
+-  } else if (!SAYS_UNAVAILABLE.test(explanation) || CLAIMS_AVAILABLE.test(explanation)) {
++  } else if (!SAYS_UNAVAILABLE.test(explanation) || INVITES_USE.test(explanation.replace(NEGATED_AVAILABLE, ' '))) {
+     return 'explanation does not agree with status: unavailable';
+   }
+   return null;
 ```
 
 ### 8.3 The final run
