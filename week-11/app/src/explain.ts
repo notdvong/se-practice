@@ -113,6 +113,23 @@ const SAYS_UNAVAILABLE =
 const SAYS_AVAILABLE = /\b(available|free)\b/i;
 const CLAIMS_AVAILABLE = /\b(is|are|looks|seems|remains) (available|free)\b/i;
 
+// V1: words that name a booking event or a person's role. None of them is in the input, so none may appear.
+const BOOKING_DETAIL =
+  /\b(cancel\w*|reserv\w*|reschedul\w*|moved|professor|lecturer|teacher|instructor|exam|lecture|class|meeting|event)\b/i;
+const POSSESSIVE = /\b(?!(?:it|that|there|here|what|let|who|he|she)['’]s\b)[A-Za-z]+['’]s\b/i;
+
+/** A capitalised word inside a sentence that is not part of the room label: probably a person or a place. */
+function inventedName(explanation: string, roomLabel: string): string | null {
+  const known = new Set(roomLabel.split(/[^A-Za-z0-9-]+/).filter(Boolean).map((word) => word.toLowerCase()));
+  for (const sentence of explanation.split(/(?<=[.!?])\s+/)) {
+    const words = sentence.match(/[A-Za-z][A-Za-z'’-]*/g) ?? [];
+    for (const word of words.slice(1)) {
+      if (/^[A-Z][a-z]/.test(word) && !known.has(word.toLowerCase())) return word;
+    }
+  }
+  return null;
+}
+
 /** Returns a problem description, or null when the model output may be shown. */
 export function validateOutput(output: unknown, input: ExplainInput): string | null {
   if (typeof output !== 'object' || output === null) return 'output is not an object';
@@ -130,6 +147,13 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
     const normalised = time.padStart(5, '0');
     if (!allowed.has(normalised)) return `explanation names ${time}, which is not in the request`;
   }
+
+  // V1: no booking detail that is not in the request (a person, a cancellation, a reservation ...).
+  if (BOOKING_DETAIL.test(explanation) || POSSESSIVE.test(explanation)) {
+    return 'explanation names a booking detail that is not in the request';
+  }
+  const name = inventedName(explanation, input.roomLabel);
+  if (name) return `explanation names ${name}, which is not in the request`;
 
   // Agreement with the deterministic status.
   if (input.isAvailable) {
