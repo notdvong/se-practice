@@ -76,4 +76,4 @@ honesty:
   no_key_in_browser: yes  # yes | no   no key, token or provider call in app/src/
   review_was_read_only: yes  # yes | no   the Task 6 review edited nothing
   outputs_unedited: yes  # yes | no   every run in lab-report.md is pasted from a real terminal
-  ai_usage_disclosed:            # yes | no   AI_USAGE.md is complete
+  ai_usage_disclosed: yes  # yes | no   AI_USAGE.md is complete
