@@ -11,6 +11,15 @@ including anything an AI tool produced.
 | | | read-only agentic review (Task 6) | none — "Do not edit files" |
 | | | the two fixes (Task 7) | |
 
+## Who made the commits
+
+Claude Code wrote the Task 3 code, tests and the factual parts of `lab-report.md`, and ran the git commands for them.
+The commits from `f84af85` (baseline) to `5626fea` are authored as "Claude" because that is the identity the assistant
+had when it committed. I did not rewrite or re-author any of them. Commits after `5626fea` are made under my name
+(Bolat Askar), still with the line `Co-Authored-By: Claude`, when Claude Code ran the commit for me; commits I type
+myself have no such line. What I did myself: ran Vitest and the build in a Codespace, took the screenshots, tested the
+three prompts in separate chats, ran the code review in a separate chat, and wrote the sections that are marked as mine.
+
 **Every file the assistant changed in Task 3 was reviewed by me before I accepted it (§4.2):** yes / no
 <!-- Name anything you accepted without reading. -->
 
