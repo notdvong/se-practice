@@ -111,7 +111,10 @@ function countSentences(text: string): number {
 const SAYS_UNAVAILABLE =
   /\b(unavailable|not available|isn't available|is not available|can't|cannot|not free|isn't free|is blocked|conflict|overlap)/i;
 const SAYS_AVAILABLE = /\b(available|free)\b/i;
-const CLAIMS_AVAILABLE = /\b(is|are|looks|seems|remains) (available|free)\b/i;
+// V4: for an unavailable status, once the negated phrases are removed, nothing may still say or suggest the room can be used.
+const NEGATED_AVAILABLE = /\b(unavailable|not available|isn't available|is not available|not free|isn't free)\b/gi;
+const INVITES_USE =
+  /\b(available|free|open|bookable|go ahead|(?:you|students?) can (?:use|book|take|reserve)|can be (?:booked|used|reserved))\b/i;
 
 // V1: words that name a booking event or a person's role. None of them is in the input, so none may appear.
 const BOOKING_DETAIL =
@@ -160,7 +163,7 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
     if (!SAYS_AVAILABLE.test(explanation) || SAYS_UNAVAILABLE.test(explanation)) {
       return 'explanation does not agree with status: available';
     }
-  } else if (!SAYS_UNAVAILABLE.test(explanation) || CLAIMS_AVAILABLE.test(explanation)) {
+  } else if (!SAYS_UNAVAILABLE.test(explanation) || INVITES_USE.test(explanation.replace(NEGATED_AVAILABLE, ' '))) {
     return 'explanation does not agree with status: unavailable';
   }
   return null;
