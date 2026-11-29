@@ -473,8 +473,57 @@ invention; I did not claim otherwise. Anything it rejects falls back to the safe
 
 Before the fix (test commit `c39447b`, test `V1 F2: an answer that invents a person or a booking event is replaced by the fallback`):
 
+The real output of `npx vitest run` at commit `c39447b` (the two new tests, no fix yet): 2 failed, 30 passed.
+
 ```text
-TODO (me): paste the real failing Vitest output of `git checkout c39447b` here.
+ RUN  v2.1.8 /workspaces/se-practice/week-11/app
+
+ ✓ src/booking.test.ts (15)
+ ❯ src/explain.test.ts (17)
+   ✓ explainAvailability — E1-E9 (9)
+   ✓ explainAvailability — contract details (6)
+   ❯ explainAvailability — review findings (2)
+     × V1 F2: an answer that invents a person or a booking event is replaced by the fallback
+     × V4 F2: an unavailable status with a sentence that still invites booking is replaced by the fallback
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/explain.test.ts > explainAvailability — review findings > V1 F2: an answer that invents a person or a booking event is replaced by the fallback
+AssertionError: expected 'adapter' to be 'fallback' // Object.is equality
+
+Expected: "fallback"
+Received: "adapter"
+
+ ❯ src/explain.test.ts:188:29
+    186|     for (const text of invented) {
+    187|       const result = await explainAvailability(input, say(text), 500);
+    188|       expect(result.source).toBe('fallback');
+       |                             ^
+    189|       expect(result.explanation).toBe(fallbackExplanation('available'));
+    190|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/explain.test.ts > explainAvailability — review findings > V4 F2: an unavailable status with a sentence that still invites booking is replaced by the fallback
+AssertionError: expected 'adapter' to be 'fallback' // Object.is equality
+
+Expected: "fallback"
+Received: "adapter"
+
+ ❯ src/explain.test.ts:201:29
+    199|     for (const text of contradicting) {
+    200|       const result = await explainAvailability(input, say(text), 500);
+    201|       expect(result.source).toBe('fallback');
+       |                             ^
+    202|       expect(result.explanation).toBe(fallbackExplanation('overlap'));
+    203|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 30 passed (32)
+   Start at  10:44:49
+   Duration  893ms (transform 104ms, setup 0ms, collect 121ms, tests 98ms, environment 0ms, prepare 319ms)
 ```
 
 The diff (`git show e40e87a`):
@@ -540,9 +589,7 @@ harmless sentence; that is safe, because the user then sees the standard fallbac
 
 Before the fix (test commit `c39447b`, test `V4 F2: an unavailable status with a sentence that still invites booking is replaced by the fallback`):
 
-```text
-TODO (me): this is the same failing run as in 8.1 (both V1 and V4 fail there).
-```
+This is the same failing run as in 8.1: both V4 and V1 fail at `c39447b`, before any fix.
 
 The diff (`git show eb1c462`):
 
