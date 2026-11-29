@@ -173,3 +173,33 @@ describe('explainAvailability — contract details', () => {
     }
   });
 });
+
+describe('explainAvailability — review findings', () => {
+  const say = (explanation: string): ExplainAdapter => ({ name: 'fake-say', explain: async () => ({ explanation }) });
+
+  test('V1 F2: an answer that invents a person or a booking event is replaced by the fallback', async () => {
+    const input = decide('11:00', '12:00');
+    const invented = [
+      "Room A-101 is available because John's reservation was cancelled.",
+      'Professor Smith moved the seminar, so Room A-101 is free from 11:00 to 12:00.',
+    ];
+    for (const text of invented) {
+      const result = await explainAvailability(input, say(text), 500);
+      expect(result.source).toBe('fallback');
+      expect(result.explanation).toBe(fallbackExplanation('available'));
+    }
+  });
+
+  test('V4 F2: an unavailable status with a sentence that still invites booking is replaced by the fallback', async () => {
+    const input = decide('10:30', '11:30');
+    const contradicting = [
+      'Room A-101 is unavailable, but you can use it right away.',
+      'Room A-101 is unavailable from 10:30 to 11:30 because it overlaps. It is open for booking.',
+    ];
+    for (const text of contradicting) {
+      const result = await explainAvailability(input, say(text), 500);
+      expect(result.source).toBe('fallback');
+      expect(result.explanation).toBe(fallbackExplanation('overlap'));
+    }
+  });
+});
