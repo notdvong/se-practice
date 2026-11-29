@@ -1,7 +1,7 @@
 # Week 11 — Lab report
 
 **Name:** Bolat Askar (25B031178)
-**Group:**
+**Group:** none (no groups in this course)
 **Date:** 2026-11-29
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the

@@ -35,5 +35,7 @@ assistant:** no
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
 
-Signed: <your name>
-Date:
+`explain.ts`: I don't fully understand the regular expressions in `validateOutput` or how the timeout race works. `App.tsx`: I don't fully understand the `explainRun` counter. I accepted these because the tests and the build pass.
+
+Signed: Bolat Askar
+Date: 2026-11-29
