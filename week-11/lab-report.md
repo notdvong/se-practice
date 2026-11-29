@@ -472,8 +472,7 @@ run anything, so it could not have found that.
 A linter such as ESLint would not have caught V1 or V4: they are about the meaning of generated text, not about syntax.
 It would have flagged an unused variable (the old `CLAIMS_AVAILABLE` after the V4 fix), and `tsc` already checks that.
 
-TODO (me): add what I checked myself, in my own words (for example reading `explain.ts` and `App.tsx`, and trying the
-page with an overlap, a blocked room and a past time).
+Besides running the tests, I only checked the page for the available case and the failure switch (the two screenshots in `evidence/`). I did not inspect `explain.ts` or `App.tsx` line by line, and I did not try the overlap, blocked and past-time cases on the page myself.
 
 ---
 
