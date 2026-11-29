@@ -38,17 +38,45 @@ Run each command in `week-11/app/` before any change. **Exists:** `yes` or `no`.
 
 | Command | Exists | Result | Note |
 | --- | --- | --- | --- |
-| `npx vitest run` | | | |
-| `npm run build` | | | |
-| `npm run lint` | | | |
+| `npx vitest run` | yes | pass | 15 tests at the checkpoint f84af85 |
+| `npm run build` | yes | pass | `tsc --noEmit && vite build`, 29 modules |
+| `npm run lint` | no | missing | `npm error Missing script: "lint"` |
 
 ### 2.2 The baseline test run
 
 The **real** output of `npx vitest run` in `week-11/app/`, before any change:
 
 ```text
-(paste here)
+ RUN  v2.1.8 /workspaces/se-practice/week-11/app
+
+ ✓ src/booking.test.ts (15)
+   ✓ canBook — Smart Campus acceptance contract (15)
+     ✓ T01 rejects a zero-length interval
+     ✓ T02 rejects a reversed interval
+     ✓ T03 rejects a start before midnight
+     ✓ T04 rejects an end after 24:00
+     ✓ T05 rejects a request that starts at the supplied current time
+     ✓ T06 accepts a request exactly 120 minutes long
+     ✓ T07 rejects a request longer than 120 minutes
+     ✓ T08 rejects a blocked room
+     ✓ T09 rejects a request that overlaps an existing booking
+     ✓ T10 allows a request that touches an existing booking at its start
+     ✓ T11 allows a request that touches an existing booking at its end
+     ✓ T12 allows a request separated from existing bookings
+     ✓ T13 does not change the caller booking list
+     ✓ T14 accepts an interval ending at 24:00
+     ✓ R1 AC4: rejects malformed existing booking boundaries instead of treating them as free
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  05:53:30
+   Duration  344ms (transform 55ms, setup 0ms, collect 50ms, tests 7ms, environment 0ms, prepare 82ms)
 ```
+
+The baseline is 15 tests: this is the floor.
+
+After the feature, on `week-11`, `npm run build` also passed (30 modules transformed), so `tsc --noEmit`
+accepts the new code.
 
 ### 2.3 What I located
 
