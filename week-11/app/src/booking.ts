@@ -1,4 +1,7 @@
-import { isSlotAvailable } from './availability';
+import { availabilityReason, isSlotAvailable } from './availability';
+
+export { availabilityReason };
+export type { ReasonCode } from './availability';
 
 export type Booking = {
   start: number;
