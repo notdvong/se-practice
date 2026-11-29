@@ -19,8 +19,8 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Its exact model (with its version, or `not displayed`) | |
 | Starting point (`week-10` or `week-08`) | week-10 (the app code only; see the note below) |
 | Baseline commit — the checkpoint of Part 0 | f84af85 |
-| Where I ran the tests (Bolt terminal / my computer / Codespace) | |
-| Vitest version (the `RUN  v…` line of a run) | |
+| Where I ran the tests (Bolt terminal / my computer / Codespace) | Codespace |
+| Vitest version (the `RUN  v…` line of a run) | 2.1.8 |
 
 **Note on the starting point.** My Week 10 submission was marked 0 because ChatGPT generated a bootstrap
 workflow that fabricated its checkpoint, its failing test and its lab report, and I did not check it.
@@ -215,15 +215,15 @@ chat, and the answers, unedited:
 
 | ID | Case | Expected | Observed | Verdict | How |
 | --- | --- | --- | --- | --- | --- |
-| E1 | available | | | | |
-| E2 | overlap | | | | |
-| E3 | blocked room | | | | |
-| E4 | invalid time | | | | |
-| E5 | past time | | | | |
-| E6 | empty input | | | | |
-| E7 | long input | | | | |
-| E8 | timeout | | | | |
-| E9 | simulated API failure | | | | |
+| E1 | available | available; explanation says available | adapter explanation says the room is free; reasonCode `available` | pass | `E1 F2: available request gets an explanation that says available` |
+| E2 | overlap | `overlap`; unavailable and mentions the overlap | reasonCode `overlap`; explanation says unavailable and mentions the overlap | pass | `E2 F2: overlap is unavailable and the explanation mentions the overlap` |
+| E3 | blocked room | `room_blocked` | reasonCode `room_blocked`; explanation says unavailable and blocked | pass | `E3 F2: blocked room is room_blocked and explained as unavailable` |
+| E4 | invalid time | `invalid_time` | reasonCode `invalid_time`; explanation says unavailable | pass | `E4 F2: invalid time (12:30-12:00) is invalid_time and explained as unavailable` |
+| E5 | past time | `past_time` | reasonCode `past_time`; explanation says unavailable | pass | `E5 F2: past time (08:00-08:30 at 09:00) is past_time and explained as unavailable` |
+| E6 | empty input | rejected before the adapter is called | source `rejected`, adapter called 0 times | pass | `E6 F3: a blank room label is rejected before the adapter is called` |
+| E7 | long input | rejected | source `rejected`, adapter called 0 times | pass | `E7 F3: a 500-character room label is rejected` |
+| E8 | timeout | fallback within the timeout | source `fallback`, detail `timeout`, back in under 1 s (timeout set to 50 ms in the test) | pass | `E8 F4: an adapter that never answers times out into the fallback` |
+| E9 | simulated API failure | fallback | source `fallback` with the deterministic text | pass | `E9 F4: an adapter that throws gives the fallback` |
 | UI | the UI never changes the deterministic decision | | | | |
 
 ### 6.2 The run after the feature
@@ -231,7 +231,15 @@ chat, and the answers, unedited:
 The real output of `npx vitest run` with `explain.test.ts` in place (before the review fixes):
 
 ```text
-(paste here)
+ RUN  v2.1.8 /workspaces/se-practice/week-11/app
+
+ ✓ src/booking.test.ts (15)
+ ✓ src/explain.test.ts (15)
+
+ Test Files  2 passed (2)
+      Tests  30 passed (30)
+   Start at  05:49:34
+   Duration  699ms (transform 116ms, setup 0ms, collect 145ms, tests 68ms, environment 0ms, prepare 156ms)
 ```
 
 ### 6.3 Screenshots
