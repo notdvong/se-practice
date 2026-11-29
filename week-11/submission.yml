@@ -72,8 +72,8 @@ review_findings:
 
   - "V3: the reviewer said timeoutMs is not validated; confirmed but low, every bad value falls back to the safe text"
 honesty:
-  changes_reviewed_by_me:        # yes | no   every changed file in §4.2 decided by you
-  no_key_in_browser:             # yes | no   no key, token or provider call in app/src/
-  review_was_read_only:          # yes | no   the Task 6 review edited nothing
-  outputs_unedited:              # yes | no   every run in lab-report.md is pasted from a real terminal
+  changes_reviewed_by_me: no  # yes | no   every changed file in §4.2 decided by you
+  no_key_in_browser: yes  # yes | no   no key, token or provider call in app/src/
+  review_was_read_only: yes  # yes | no   the Task 6 review edited nothing
+  outputs_unedited: yes  # yes | no   every run in lab-report.md is pasted from a real terminal
   ai_usage_disclosed:            # yes | no   AI_USAGE.md is complete
