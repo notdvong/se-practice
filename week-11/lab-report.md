@@ -13,14 +13,19 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Assistant I built the feature with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
+| Assistant I built the feature with (tool) | Claude Code (Anthropic), in a cloud session linked to my GitHub repository |
+| Its exact model (with its version, or `not displayed`) | Configured as `claude-sonnet-5-5`; the model actually serving a turn can differ, so the exact serving model was `not displayed` |
 | Assistant I reviewed with (tool) | |
 | Its exact model (with its version, or `not displayed`) | |
-| Starting point (`week-10` or `week-08`) | |
-| Baseline commit — the checkpoint of Part 0 | |
+| Starting point (`week-10` or `week-08`) | week-10 (the app code only; see the note below) |
+| Baseline commit — the checkpoint of Part 0 | f84af85 |
 | Where I ran the tests (Bolt terminal / my computer / Codespace) | |
 | Vitest version (the `RUN  v…` line of a run) | |
+
+**Note on the starting point.** My Week 10 submission was marked 0 because ChatGPT generated a bootstrap
+workflow that fabricated its checkpoint, its failing test and its lab report, and I did not check it.
+I did not rebuild or delete Week 10. For this week I only brought over `week-10/app` (the app code, which
+the professor confirmed is real) with `git checkout week-10 -- week-10/app`, and nothing else from Week 10.
 
 ---
 
@@ -49,9 +54,9 @@ The **real** output of `npx vitest run` in `week-11/app/`, before any change:
 
 | What | Where (file, and the function or component name) |
 | --- | --- |
-| The availability function | |
-| The UI component | |
-| The repository instructions | |
+| The availability function | `app/src/booking.ts`: `canBook` (it calls `isSlotAvailable` in `app/src/availability.ts`) |
+| The UI component | `app/src/App.tsx`: the default export `App` |
+| The repository instructions | `app/AGENTS.md` |
 
 ---
 
@@ -59,7 +64,10 @@ The **real** output of `npx vitest run` in `week-11/app/`, before any change:
 
 ### 3.1 The user story
 
-<!-- The deck's sentence, exactly. -->
+> This section was written after the first implementation existed, not before it: the contract below is the
+> one in README §3, and I copied it into this table afterwards.
+
+As a student, I want a short explanation of room availability so I understand the decision.
 
 ### 3.2 The contract
 
@@ -67,12 +75,12 @@ One row per field. **Validation** is what you reject, and how.
 
 | Field | Direction | Type / format | Validation |
 | --- | --- | --- | --- |
-| `roomLabel` | input | | |
-| `start` | input | | |
-| `end` | input | | |
-| `isAvailable` | input | | |
-| `reasonCode` | input | | |
-| `explanation` | output | | |
+| `roomLabel` | input | string, 1-60 characters after trimming | rejected if not a string, empty after trimming, longer than 60, or containing control characters |
+| `start` | input | string "HH:MM" | rejected unless it matches `^([01]\d|2[0-3]):[0-5]\d$` |
+| `end` | input | string "HH:MM" | same as `start` |
+| `isAvailable` | input | boolean, from `canBook` | rejected if not a boolean, or if it disagrees with `reasonCode` (`available` iff true) |
+| `reasonCode` | input | one of `available`, `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, from `availabilityReason` | rejected if it is not one of the six |
+| `explanation` | output | `{ explanation: string }` | not empty, at most 280 characters, at most 2 sentences, agrees with `isAvailable`, names no time that is not `start` or `end`; otherwise the fallback is used |
 
 ### 3.3 Acceptance criteria and failure behaviour
 
@@ -80,12 +88,18 @@ F1–F5 (README §3.4), then what the student sees in each failure:
 
 <!-- Write below this line -->
 
+- **F1** Existing availability and overlap rules remain unchanged.
+- **F2** The explanation agrees with the deterministic result; no invented booking details.
+- **F3** Empty, malformed or overly long input is rejected.
+- **F4** API timeout, error or unavailable key produces a safe fallback.
+- **F5** A user can distinguish generated explanation from confirmed booking status.
+
 | Failure | What the student sees |
 | --- | --- |
-| Invalid input (empty, malformed, too long) | |
-| The model times out | |
-| The model fails (error, no key) | |
-| The model's answer contradicts the decision, or invents a detail | |
+| Invalid input (empty, malformed, too long) | The adapter is not called. The page shows "No explanation generated" and the reason. The status line is unchanged. |
+| The model times out | After the timeout the page shows the deterministic fallback sentence for the reason code, labelled as a standard message, not a booking decision. |
+| The model fails (error, no key) | The same fallback sentence. |
+| The model's answer contradicts the decision, or invents a detail | The answer is discarded and the same fallback sentence is shown. |
 
 ### 3.4 The flow
 
@@ -93,8 +107,19 @@ A written flow with arrows (`->`), or a diagram in a code block. Name your check
 adapter, and say which one decides availability.
 
 ```text
-(paste here)
+student input (form: start, end, now, blocked)
+  -> canBook(request)            [booking.ts, DECIDES availability]  -> isAvailable
+  -> availabilityReason(request) [availability.ts, DECIDES the reason] -> reasonCode
+  -> { roomLabel, start, end, isAvailable, reasonCode }
+  -> explainAvailability(input, adapter, timeoutMs)   [explain.ts]
+       -> validateInput  (reject: adapter not called)
+       -> adapter.explain (mockAdapter; or mockFailingAdapter for the "Simulate API failure" switch), with a timeout
+       -> validateOutput (<=280 chars, <=2 sentences, agrees with isAvailable, no invented time)
+       -> adapter text, or fallbackExplanation(reasonCode)
+  -> UI: status line from canBook; the explanation below it, labelled "generated", never changes the status
 ```
+
+The deterministic checker (`canBook` / `availabilityReason`) decides availability. The adapter only explains.
 
 ---
 
@@ -121,17 +146,20 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
-| | | | |
+| `app/src/availability.ts` | Added `availabilityReason` returning one of the six codes in the same rule order; `isSlotAvailable` now returns `availabilityReason(...) === 'available'` | accept | The rules live in one place. A 200,000-input random comparison of the old and new functions found 0 differences (my own Node check, not part of the suite). |
+| `app/src/booking.ts` | Re-exports `availabilityReason` and `ReasonCode`; `canBook` unchanged | accept | Keeps the Week 10 interface and F1. |
+| `app/src/explain.ts` (new) | Contract types, input and output validation, `mockAdapter`, `mockFailingAdapter`, timeout, fallback, `explainAvailability` | accept | I have not yet read this file in full myself: TODO before submitting. |
+| `app/src/App.tsx` | "Explain availability" button, "Simulate API failure" switch, "generated" label, explanation tied to the request that was checked | accept | TODO: I still need to run the page and check it. |
+| `app/src/styles.css` | Styles for the explanation card | accept | Visual only. |
+| `app/src/explain.test.ts` (new) | E1-E9 and contract tests | accept | TODO: run with Vitest. |
 
 ### 4.3 The adapter
 
 | | |
 | --- | --- |
-| The mock adapter (its name in `explain.ts`) | |
-| The timeout (milliseconds) | |
-| A real-model adapter too? (`no`, or `yes` and where it runs, and where its key lives) | |
+| The mock adapter (its name in `explain.ts`) | `mockAdapter` (and `mockFailingAdapter` for the failure switch) |
+| The timeout (milliseconds) | 2000 (`DEFAULT_TIMEOUT_MS`) |
+| A real-model adapter too? (`no`, or `yes` and where it runs, and where its key lives) | no |
 
 ---
 

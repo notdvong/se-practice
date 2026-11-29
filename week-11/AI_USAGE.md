@@ -6,7 +6,7 @@ including anything an AI tool produced.
 
 | Tool | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| | | the feature: mock adapter, explain.ts, the button (Task 3) | |
+| Claude Code (Anthropic) | claude-sonnet-5-5 (configured; the serving model was not displayed) | the feature: mock adapter, explain.ts, the button (Task 3); the factual parts of lab-report.md §1, §2.3, §3, §4.2, §4.3 | `app/src/availability.ts`, `booking.ts`, `explain.ts`, `explain.test.ts`, `App.tsx`, `styles.css`, `lab-report.md`, `AI_USAGE.md` |
 | | | the three prompts compared (Task 4) | none — a fresh chat per prompt |
 | | | read-only agentic review (Task 6) | none — "Do not edit files" |
 | | | the two fixes (Task 7) | |
