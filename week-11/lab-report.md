@@ -709,3 +709,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      because the timeout was never armed; V1 was confirmed by a test that failed before the fix." -->
 
 <!-- Write your reflection below this line -->
+
+I quite enjoyed running Vitest and the prompts, even though my first attempt wasn't a fair test because I sent the inputs together. Prompt C was the only one that gave one separate answer per input, in the right format with one sentence each, so choosing it wasn't hard. The reviewer gave me four findings. V1(an invented person like "John's reservation")  and V4("unavailable, but you can use it")  held up:  tests failed before the fix, 2 failed. V2 was unsupported because E4 requires that exact behaviour. V3 was minor. It also suggested replacing the model's text with fixed templates, but that would remove the point of the feature.
