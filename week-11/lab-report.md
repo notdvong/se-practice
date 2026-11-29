@@ -158,14 +158,36 @@ The deterministic checker (`canBook` / `availabilityReason`) decides availabilit
 What you sent, exactly (the deck's prompt, and the contract if you sent it):
 
 ```text
-(paste here)
+I did not send the deck's implementation prompt. I did not send it exactly as written, or in any other form.
+What I sent to Claude was the practice files (the Practice 11 handout and Week_11.zip), and we started working together.
+
+The deck's prompt, which I did not use, is:
+"Act as a software engineer. Extend the existing Smart Campus checker with an optional explanation feature. Preserve
+all booking rules and tests. The deterministic checker must remain authoritative. First, implement a mock adapter,
+validate inputs and outputs, handle failures gracefully, and describe each changed file. Do not add login, a
+database, real personal data, or client-side API secrets."
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+I do not have one reply to paste: Claude Code built the feature in several steps while we talked. This is the
+description of each changed file, taken from its commits (c63fc6f, c03b5ec, 56a9489, b74fead), not a reply pasted
+unedited:
+
+- app/src/availability.ts: added availabilityReason (the six reason codes, same rule order); isSlotAvailable now
+  returns availabilityReason(...) === 'available'.
+- app/src/booking.ts: re-exports availabilityReason and ReasonCode; canBook unchanged.
+- app/src/explain.ts (new): the contract types, input and output validation, mockAdapter and mockFailingAdapter, a
+  2000 ms timeout, a deterministic fallback, and explainAvailability.
+- app/src/App.tsx: an "Explain availability" button, a "Simulate API failure" switch, a "generated" label, and the
+  explanation tied to the request that was checked.
+- app/src/styles.css: styles for the explanation card.
+- app/src/explain.test.ts (new): E1-E9 and extra contract tests.
+
+The prompt's requirements were met without the prompt: booking rules and tests unchanged, the checker decides, a mock
+adapter with input and output validation and a fallback, and no login, database, personal data or client-side key.
 ```
 
 ### 4.2 Every changed file, decided
@@ -645,11 +667,24 @@ The real output of `npx vitest run` on the latest `week-11` (after both fixes; t
 
 ### 8.4 Ready for demonstration?
 
-**Ready:** yes / no
+**Ready:** yes
 
 **What remains unresolved:**
 
 <!-- Write below this line -->
+
+The feature works as designed: 32 of 32 tests pass (15 booking tests and 17 explanation tests), `npm run build`
+passes, and the page shows the generated label and the fallback in the two screenshots. It uses only a mock adapter,
+no real model.
+
+- The output check is a heuristic. V1 and V4 are fixed for the cases I tested, but a model could still phrase an
+  invention or a contradiction that the word lists do not catch. Rejected answers fall back to the standard text, so
+  the failure is safe, not impossible.
+- V2 was unsupported (the behaviour is what test E4 needs) and V3 (invalid timeout values) is low severity and not
+  fixed: bad values go to the fallback and only code can set them.
+- On the page I only tried the "available" case myself; overlap, blocked and past times are covered by the tests, not
+  by me clicking through them.
+- The checker still reports L5 (I did not send the deck's prompt) and L10 (the V1 diff only adds lines) as FAIL.
 
 ---
 
