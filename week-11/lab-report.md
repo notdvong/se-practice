@@ -1,8 +1,8 @@
 # Week 11 — Lab report
 
-**Name:**
+**Name:** Bolat Askar (25B031178)
 **Group:**
-**Date:**
+**Date:** 2026-11-29
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -694,7 +694,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L10 | The fix for V1 (`git show e40e87a`) only adds lines, so the checker's diff detector, which needs both removed and added lines, does not recognise it. The diff is in §8.1 and is real. I did not change the fix to suit the checker. |
 
 ---
 

@@ -8,8 +8,8 @@ including anything an AI tool produced.
 | --- | --- | --- | --- |
 | Claude Code (Anthropic) | claude-sonnet-5-5 (configured; the serving model was not displayed) | the feature: mock adapter, explain.ts, the button (Task 3); the factual parts of lab-report.md §1, §2.3, §3, §4.2, §4.3 | `app/src/availability.ts`, `booking.ts`, `explain.ts`, `explain.test.ts`, `App.tsx`, `styles.css`, `lab-report.md`, `AI_USAGE.md` |
 | ChatGPT (temporary chats) | reported by me as ChatGPT 6; the exact model string was not displayed in my screenshots | the three prompts compared (Task 4) | none — a fresh chat per prompt |
-| | | read-only agentic review (Task 6) | none — "Do not edit files" |
-| | | the two fixes (Task 7) | |
+| ChatGPT (a separate fresh chat) | reported by me as ChatGPT 6; the exact model string was not displayed to me | read-only agentic review (Task 6) | none — "Do not edit files" |
+| Claude Code (Anthropic) | claude-sonnet-5-5 (configured; the serving model was not displayed) | the two fixes (Task 7) and the factual parts of lab-report.md §7.2-§8.3 | `app/src/explain.ts`, `app/src/explain.test.ts`, `lab-report.md` |
 
 **Every file the assistant changed in Task 3 was reviewed by me before I accepted it (§4.2):** yes / no
 <!-- Name anything you accepted without reading. -->
