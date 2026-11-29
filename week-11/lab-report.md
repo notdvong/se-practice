@@ -198,10 +198,10 @@ adapter with input and output validation and a fallback, and no login, database,
 | --- | --- | --- | --- |
 | `app/src/availability.ts` | Added `availabilityReason` returning one of the six codes in the same rule order; `isSlotAvailable` now returns `availabilityReason(...) === 'available'` | accept | The rules live in one place. A 200,000-input random comparison of the old and new functions found 0 differences (my own Node check, not part of the suite). |
 | `app/src/booking.ts` | Re-exports `availabilityReason` and `ReasonCode`; `canBook` unchanged | accept | Keeps the Week 10 interface and F1. |
-| `app/src/explain.ts` (new) | Contract types, input and output validation, `mockAdapter`, `mockFailingAdapter`, timeout, fallback, `explainAvailability` | accept | I have not yet read this file in full myself: TODO before submitting. |
-| `app/src/App.tsx` | "Explain availability" button, "Simulate API failure" switch, "generated" label, explanation tied to the request that was checked | accept | TODO: I still need to run the page and check it. |
+| `app/src/explain.ts` (new) | Contract types, input and output validation, `mockAdapter`, `mockFailingAdapter`, timeout, fallback, `explainAvailability` | accept | It was tested (E1-E9 and the contract tests pass, and V1 and V4 were fixed in it after the review). I have not read this file in full myself; I say so in `AI_USAGE.md`. |
+| `app/src/App.tsx` | "Explain availability" button, "Simulate API failure" switch, "generated" label, explanation tied to the request that was checked | accept | I ran the page in the Codespace and checked the available case and the failure switch (the two screenshots in `evidence/`). I have not read the whole file myself. |
 | `app/src/styles.css` | Styles for the explanation card | accept | Visual only. |
-| `app/src/explain.test.ts` (new) | E1-E9 and contract tests | accept | TODO: run with Vitest. |
+| `app/src/explain.test.ts` (new) | E1-E9 and contract tests | accept | Run with Vitest in the Codespace: 32 tests pass (see 8.3). |
 
 ### 4.3 The adapter
 
