@@ -252,7 +252,7 @@ chat, and the answers, unedited:
 | E7 | long input | rejected | source `rejected`, adapter called 0 times | pass | `E7 F3: a 500-character room label is rejected` |
 | E8 | timeout | fallback within the timeout | source `fallback`, detail `timeout`, back in under 1 s (timeout set to 50 ms in the test) | pass | `E8 F4: an adapter that never answers times out into the fallback` |
 | E9 | simulated API failure | fallback | source `fallback` with the deterministic text | pass | `E9 F4: an adapter that throws gives the fallback` |
-| UI | the UI never changes the deterministic decision | | | | |
+| UI | the UI never changes the deterministic decision | the status line stays what `canBook` returned, with or without the explanation or a failure | In both screenshots the status line says "Available" before and after clicking Explain availability, with the mock and with "Simulate API failure" ticked. I only tried the available case on the page; the other cases are covered by test F1 only. | pass | manual: the two screenshots in `evidence/`; test `F1: the explanation never changes the checker status` |
 
 ### 6.2 The run after the feature
 
@@ -274,8 +274,8 @@ The real output of `npx vitest run` with `explain.test.ts` in place (before the 
 
 | File | What it shows |
 | --- | --- |
-| `evidence/explain-available.png` | |
-| `evidence/explain-fallback.png` | |
+| `evidence/explain-available.png` | Check availability for 09:00-10:00 (now 08:30) gives the green "Available" status; below it, after clicking Explain availability, the dashed card labelled "Generated explanation (mock), not a booking decision" says "Room A-101 is free from 09:00 to 10:00, so you can plan to use it." |
+| `evidence/explain-fallback.png` | The same request with "Simulate API failure" ticked: the status is still the green "Available"; the amber card is labelled "Standard message: the generated explanation was not available, not a booking decision" and shows the deterministic fallback "Available. The checker found no conflict for this request." |
 
 ---
 
