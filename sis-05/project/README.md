@@ -31,8 +31,9 @@ npm audit          # dependency audit
 | --- | --- |
 | `src/main.tsx` | entry point: mounts `App` |
 | `src/App.tsx` | the page: form, result card, booking list |
-| `src/validation.ts` | parses and validates the request (rules 1-3) |
-| `src/availability.ts` | the availability rules and the six reason codes |
+| `src/validation.ts` | parses the form values and validates them with the first three rules |
+| `src/rules.ts` | the availability rules, one object per rule, in order |
+| `src/availability.ts` | the six reason codes and the two entry points that apply the rules |
 | `src/booking.ts` | the older `canBook()` interface over the same rules |
 | `src/bookings.ts` | the fixed fictional bookings B1 and B2 |
 | `src/messages.ts` | the sentence shown for each reason code |

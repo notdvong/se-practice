@@ -1,9 +1,9 @@
 import type { ReasonCode } from './availability';
+import { decide, DAY_END, MAX_DURATION_MINUTES, RULES } from './rules';
 
 /**
- * Part 1 of 3 — validation (README §3.3, rules 1-3).
- * Turns the raw form values into minutes and stops at the first input rule that fails.
- * No booking data is read here.
+ * Parsing and validation of the form values. Turns "HH:MM" and the duration into minutes;
+ * the input rules themselves (invalid_time, past_time, too_long) come from the shared list in rules.ts.
  */
 export type RawRequest = {
   start: string; // "HH:MM"
@@ -17,10 +17,10 @@ export type ValidationResult =
   | { ok: true; request: ValidRequest }
   | { ok: false; reasonCode: Extract<ReasonCode, 'invalid_time' | 'past_time' | 'too_long'> };
 
-export const MAX_DURATION_MINUTES = 120;
-export const DAY_END = 24 * 60;
+export { DAY_END, MAX_DURATION_MINUTES };
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const INPUT_RULES = RULES.filter((rule) => ['invalid_time', 'past_time', 'too_long'].includes(rule.code));
 
 /** "HH:MM" → minutes after midnight, or null for anything else. */
 export function parseTime(value: unknown): number | null {
@@ -36,23 +36,18 @@ export function parseDuration(value: unknown): number | null {
   return Number(value);
 }
 
-export function validateRequest(raw: RawRequest): ValidationResult {
+/** The request in minutes, or null when a time or the duration cannot be read. */
+export function parseRequest(raw: RawRequest): ValidRequest | null {
   const start = parseTime(raw.start);
   const now = parseTime(raw.now);
   const duration = parseDuration(raw.durationMinutes);
+  if (start === null || now === null || duration === null) return null;
+  return { start, end: start + duration, now, durationMinutes: duration };
+}
 
-  // Rule 1: not a whole number, 0 or less, or the end is after 24:00 (an unreadable time is also invalid).
-  if (start === null || now === null || duration === null || !Number.isInteger(duration) || duration <= 0) {
-    return { ok: false, reasonCode: 'invalid_time' };
-  }
-  const end = start + duration;
-  if (end > DAY_END) return { ok: false, reasonCode: 'invalid_time' };
-
-  // Rule 2: the start is not after the current time.
-  if (start <= now) return { ok: false, reasonCode: 'past_time' };
-
-  // Rule 3: more than 120 minutes.
-  if (duration > MAX_DURATION_MINUTES) return { ok: false, reasonCode: 'too_long' };
-
-  return { ok: true, request: { start, end, now, durationMinutes: duration } };
+export function validateRequest(raw: RawRequest): ValidationResult {
+  const request = parseRequest(raw);
+  if (!request) return { ok: false, reasonCode: 'invalid_time' };
+  const code = decide({ ...request, blocked: false, bookings: [] }, INPUT_RULES);
+  return code === 'available' ? { ok: true, request } : { ok: false, reasonCode: code as 'invalid_time' | 'past_time' | 'too_long' };
 }

@@ -17,15 +17,16 @@ B2 14:00-15:00.
 | --- | --- |
 | `src/main.tsx` | entry point, mounts `App` |
 | `src/App.tsx` | UI only: reads the form, calls `checkAvailability()`, shows the result |
-| `src/validation.ts` | parses `HH:MM` and the duration; rules 1-3 (`invalid_time`, `past_time`, `too_long`) |
-| `src/availability.ts` | the rule chain: `availabilityReason()` (minutes in) and `checkAvailability()` (form values in) |
+| `src/validation.ts` | parses `HH:MM` and the duration; `validateRequest()` applies the first three rules from `rules.ts` |
+| `src/rules.ts` | the rules as an ordered list of strategy objects (`RULES`) and `decide()`; the only place a rule lives |
+| `src/availability.ts` | the two entry points: `availabilityReason()` (minutes in) and `checkAvailability()` (form values in), both call `decide()` |
 | `src/booking.ts` | the old `canBook()` interface; delegates to `availability.ts` |
 | `src/bookings.ts` | the frozen fixed bookings B1 and B2 |
 | `src/messages.ts` | one sentence per reason code, plain text |
 | `src/explain.ts` | optional explanation through an adapter (mock only), with a deterministic fallback |
 | `src/*.test.ts` | Vitest tests: `booking.test.ts`, `contract.test.ts`, `explain.test.ts` |
 
-Rule order is fixed: invalid_time → past_time → too_long → room_blocked → overlap → available.
+Rule order is fixed (the order of `RULES`): invalid_time → past_time → too_long → room_blocked → overlap → available.
 Touching a booking at an endpoint is not an overlap.
 
 ## Setup
