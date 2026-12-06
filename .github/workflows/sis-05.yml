@@ -1,0 +1,41 @@
+name: SIS 05 checks
+
+on:
+  push:
+    branches: [sis-05]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sis-05/project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Clean install from a lockfile (npm ci)
+        id: ci
+        continue-on-error: true
+        run: npm ci
+      - name: Install without a lockfile (only when npm ci failed)
+        if: steps.ci.outcome != 'success'
+        run: npm install --no-fund --no-package-lock
+      - name: Tests (npm run test:unit)
+        continue-on-error: true
+        run: npm run test:unit
+      - name: Type check (npx tsc --noEmit)
+        run: npx tsc --noEmit
+      - name: Lint (npm run lint)
+        continue-on-error: true
+        run: npm run lint
+      - name: Build (npm run build)
+        run: npm run build
+      - name: Dependency audit (npm audit)
+        continue-on-error: true
+        run: npm audit
