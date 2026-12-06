@@ -247,8 +247,6 @@ One row per requirement it could not meet, and what you did instead. If it met t
 | T7 | 13:00, 60 min (ends when B2 starts), now 09:00 | Available · `available` | Available · "Room A-101 is available 13:00-14:00." · isAvailable true · `available` | PASS | | |
 | T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | after T1-T7 on the page the list still reads B1 10:00-11:00 and B2 14:00-15:00 (text identical before and after); `BOOKINGS` is frozen; contract.test.ts T8 passed in CI · `unchanged` | PASS | | |
 
----
-
 Code-based side: T1-T7 were typed into the page in headless Chrome by a Playwright script (fill the fields, click *Check availability*, read the result card), on the esbuild bundle of commit 54b1022; T8 compares the booking list text before and after. The same eight cases are also unit tests in `src/contract.test.ts` (19/19 in GitHub Actions run 47655675048).
 
 ---
