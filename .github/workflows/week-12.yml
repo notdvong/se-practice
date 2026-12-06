@@ -1,0 +1,35 @@
+name: Week 12 checks
+
+on:
+  push:
+    branches: [week-12]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  code-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: week-12/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-fund
+      - name: Unit tests (npx vitest run)
+        run: npx vitest run
+      - name: Type check and build
+        run: npm run build
+      - name: Dependency audit (npm audit)
+        run: npm audit || true
+      - name: Upload the built page
+        uses: actions/upload-artifact@v4
+        with:
+          name: week-12-dist
+          path: week-12/app/dist
+          retention-days: 7

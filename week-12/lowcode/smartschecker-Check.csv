@@ -1,0 +1,14 @@
+Smart Campus availability checker - Room A-101 (fictional data),
+INPUTS (edit the yellow cells),
+now,09:00
+start,11:30
+durationMinutes,<img src=x onerror=alert(1)>
+roomBlocked,no
+"OUTPUTS (formulas, do not edit)",
+isAvailable,FALSE
+reasonCode,invalid_time
+message,"Enter a duration from 1 to 120 minutes, as a whole number, that ends by 24:00."
+HELPERS (minutes after midnight),
+start_min,690
+now_min,540
+end_min,
