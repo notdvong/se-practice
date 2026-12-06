@@ -309,16 +309,36 @@ How you made sure the assistant could not modify files, and what it was given:
 
 <!-- Write below this line -->
 
+Claude Code (claude-opus-5-5) was told in the prompt that it is read-only, and for this exchange it used only reading tools (it read `AGENTS.md`, `README.md`, `package.json`, `src/*.ts`, `src/App.tsx` at commit 447e1e0) and wrote its answer outside the repository. Before and after: `git status --short` printed nothing and HEAD stayed 447e1e0. It ran no command during the review; it was not given the CI logs.
+
 What you sent, exactly:
 
 ```text
-(paste here)
+Review the Smart Campus project I pasted (AGENTS.md, package.json, src/*.ts, src/App.tsx). You are read-only: do NOT modify, create or delete any file and do not propose to run commands that change files. Propose concrete risks in these categories: correctness, maintainability, security, dependency, agent operations. For each give the file and line, why it is a risk, and how I could verify it. Do not invent test results or command output; if you did not see something, say it is unverified.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+Read-only review of the Smart Campus project (files read: AGENTS.md, README.md, package.json, src/*.ts, src/App.tsx). I modified nothing and ran nothing; every point below is from reading the code, so each still needs your check.
+
+1. correctness - src/explain.ts:74. The fallback text for invalid_time says "The start time must be before the end time, within one day." The page now takes a start and a DURATION (App.tsx, validation.ts), so this sentence describes an input the user no longer has. Verify: find out whether an invalid_time decision can reach explainAvailability() from the page (App.tsx:39 sets `decided` only when there is an interval), and call fallbackExplanation('invalid_time') directly.
+
+2. security - package.json:7. `"dev": "vite --host 0.0.0.0"` serves the dev server on every network interface, not only localhost. Together with the esbuild advisory you may see in npm audit (GHSA-67mh-4wv8-2f99, esbuild <= 0.24.2 lets any website send requests to the dev server and read the response), the source code is exposed to other devices on the same Wi-Fi and to web pages while `npm run dev` runs. Verify: read package.json and run `npm audit`; start `npm run dev` and look at the "Network:" URL Vite prints.
+
+3. dependency - project root. There is no package-lock.json. package.json pins the direct versions exactly, but every transitive dependency (esbuild, tinypool, rollup ...) is resolved fresh at each install, so two installs can differ and `npm ci` cannot be used. Verify: `ls package-lock.json`; `npm ci`.
+
+4. dependency - devDependencies vitest 2.1.8 / vite 6.0.5. I expect npm audit to report advisories in vitest's dependencies (tinypool, @vitest/mocker) and esbuild. I have not run it, so I cannot give the count; the fix may need versions outside the pinned ones. Verify: `npm audit`.
+
+5. agent operations - package.json scripts / src/explain.ts:96. There is no lint script and no ESLint config, yet explain.ts carries an `eslint-disable-next-line` comment. An agent asked to "run the linter" has no command to run and may invent one or install ESLint without approval. Verify: `npm run lint`; look for .eslintrc / eslint.config.*.
+
+6. correctness - src/App.tsx:93-95 and rules.ts. The current time is a form field the user can change, and the rules never read the clock. Setting "Current time" to 07:00 makes a 08:00 request pass past_time even if it is really 10:00. Fine for a demo, wrong for a real booking check. Verify: checkAvailability({start:'08:00', durationMinutes:'30', now:'07:00', roomBlocked:false}, BOOKINGS).
+
+7. maintainability - src/validation.ts (INPUT_RULES). The input rules are selected by matching code strings in an array. A typo or a renamed code in that array would silently drop a rule from validateRequest() while the page path (decide with all RULES) keeps it. Verify: change one string in a scratch copy and see whether `tsc` complains.
+
+8. security - src/App.tsx:139-141. A "Simulate API failure" checkbox is part of the shipped page. It only switches between two local mock adapters, so it is not exploitable, but a debug control in the user interface is easy to forget when a real adapter is added. Verify: read App.tsx and explain.ts mockFailingAdapter.
+
+9. agent operations - AGENTS.md "Do not merge". The rule that a human approves every pull request is written down only; I cannot see from the files whether the repository enforces it (branch protection, required reviews). Unverified. Verify: the repository settings or `gh api repos/<owner>/<repo>/branches/main/protection`.
 ```
 
 ### 5.2 The findings, investigated
@@ -328,11 +348,15 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Stale `invalid_time` fallback text talks about an end time | correctness | `src/explain.ts:74`; called `fallbackExplanation('invalid_time')` and `checkAvailability()` with 0 minutes in a scratch copy | confirmed | The text is there ("The start time must be before the end time…"). But for invalid input the page gets no `interval`, so `decided` is null and the Explain button is disabled (`App.tsx:39`, `:136`): a user never sees it. Real, low impact |
+| 2 | Dev server on every interface + esbuild advisory | security | `package.json:7`; `npm audit` in CI run 47675265458 | confirmed | `"dev": "vite --host 0.0.0.0"`; audit lists esbuild <= 0.24.2, GHSA-67mh-4wv8-2f99 (any website can read the dev server's responses). I did not try it from a second device |
+| 3 | No lockfile, `npm ci` impossible | dependency | `ls project/package-lock.json`; `npm ci` in CI | confirmed | No such file; `npm error code EUSAGE` |
+| 4 | Vulnerable dev dependencies | dependency | `npm audit` in CI | confirmed | `6 vulnerabilities (3 moderate, 1 high, 2 critical)`: @vitest/mocker, esbuild, tinypool; fix needs vitest 2.1.9+, outside the pinned version |
+| 5 | No lint script; an agent may invent or install one | agent operations | `npm run lint`; searched for an ESLint config | confirmed | `Missing script: "lint"`, no config. The AI cited `explain.ts:96`; the comment is at line 94 |
+| 6 | "Current time" is a form field, so past_time can be bypassed | correctness | `checkAvailability({start:'08:00', durationMinutes:'30', now:'07:00'})` in a scratch copy | confirmed | Result `available` for 08:00-08:30; `App.tsx:95` is an editable input, the rules never read the clock |
+| 7 | Input rules picked by code strings; a typo silently drops a rule | maintainability | Changed `'past_time'` to `'past_tme'` in a copy of `validation.ts`, ran `tsc --noEmit --strict` and `validateRequest()` | confirmed | tsc exit 0, and `validateRequest({start:'08:00', … now:'09:00'})` returned `ok: true`. Introduced by my own Strategy refactor (447e1e0) |
+| 8 | "Simulate API failure" checkbox ships in the UI | security | `src/App.tsx:139-141`, `src/explain.ts` `mockFailingAdapter` | confirmed | The box is there; it only swaps two local mocks, so it exposes nothing today |
+| 9 | Human review before merge is only written down | agent operations | `gh api repos/notdvong/se-practice/branches/main/protection` | confirmed | `Branch not protected (HTTP 404)`: nothing stops a merge without review |
 
 ---
 
@@ -345,18 +369,20 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | security | `npm run dev` binds 0.0.0.0 → another device on the same network, or a web page through the esbuild flaw, reads the dev server → the source and anything in it leaks | `project/package.json` (`scripts.dev`) | `"dev": "vite --host 0.0.0.0"`; npm audit: esbuild GHSA-67mh-4wv8-2f99 | confirmed | 2 | 2 | 4 | Drop `--host 0.0.0.0` so Vite serves localhost only | Bolat Askar | Test `R1 …` in `src/supply-chain.test.ts`; Vite prints only a Local URL |
+| R2 | dependency | No lockfile → each install resolves transitive versions anew → builds differ between machines, a bad transitive release lands silently, `npm ci` cannot be used | `missing: package-lock.json` | `npm ci` → EUSAGE in CI run 47675265458 | confirmed | 3 | 2 | 6 | Commit the lockfile npm generates for the pinned versions; CI uses `npm ci` | Bolat Askar | Test `R2 …`; `npm ci` passes in CI |
+| R3 | dependency | vitest 2.1.8 pulls tinypool, @vitest/mocker, esbuild with known advisories → running tests or the dev server on untrusted input could run code | `project/package.json` (devDependencies) | npm audit: 6 vulnerabilities, 2 critical (tinypool) | confirmed | 2 | 2 | 4 | Upgrade vitest/vite after review (breaks the pinned versions; not done here) | Bolat Askar | `npm audit` shows 0 critical; 51 tests still pass |
+| R4 | maintainability | `INPUT_RULES` selects rules by code strings → a typo or rename compiles → `validateRequest()` silently skips a rule | `project/src/validation.ts` (`INPUT_RULES`) | typo copy: tsc exit 0, past start accepted | confirmed | 2 | 2 | 4 | Type the list as `AvailabilityRule['code'][]` so tsc rejects a typo | Bolat Askar | A typo in a scratch copy makes `tsc` fail |
+| R5 | correctness | The current time is a user input → a user sets it earlier → a past start is reported `available` | `project/src/App.tsx` (the `now` field) | `now 07:00, start 08:00` → `available` | confirmed | 3 | 1 | 3 | Default `now` to the clock and label the field as a demo control | Bolat Askar | A test that the page's default `now` comes from the clock |
+| R6 | agent operations | `main` has no branch protection → an agent or a person merges without review → unreviewed code reaches main | `missing: branch protection / required review on main` | GitHub API: `Branch not protected (HTTP 404)` | confirmed | 2 | 2 | 4 | Protect `main`: require a pull request and one approval | Bolat Askar | The protection API returns the rule |
+| R7 | agent operations | No lint script → an agent asked to lint invents a command or installs ESLint without review → unreviewed dependency change | `missing: npm run lint` | `npm error Missing script: "lint"` | confirmed | 2 | 1 | 2 | Add ESLint after review, or keep AGENTS.md saying there is none (done) | Bolat Askar | `npm run lint` exists and passes |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+1. **R2** — score 6 (L3 × I2): likely, because every `npm install` on a new machine or in CI re-resolves the transitive tree and `npm ci` already fails today (CI run 47675265458); moderate, because a changed transitive version can break or compromise the build without any change in this repository.
+2. **R1** — score 4 (L2 × I2): `package.json` really binds 0.0.0.0 and npm audit shows the esbuild flaw that lets a web page read the dev server; possible rather than likely, because it needs `npm run dev` running on a shared network; moderate, because the data is fictional but the source is exposed. Chosen over the other 4-point risks because it has a one-line fix and a test that fails first.
 
 ---
 
@@ -368,26 +394,28 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command | yes | `npm run test:unit` runs 51 tests in one command (2.3) |
+| 1b | Lint or type check | yes | type check: `npx tsc --noEmit` with `strict: true` in `tsconfig.json` passes; there is no linter (2.4 #2) |
+| 1c | Build or run from a clean copy | yes | CI starts from a fresh checkout: `npm install` + `npm run build` pass (run 47675265458) |
+| 1d | Pinned dependencies | no | no `package-lock.json`; only direct versions are exact in `package.json` (R2) |
+| 2a | README accurate | yes | `project/README.md` (written in Task 1): its commands `npm install`, `npm run test:unit`, `npx tsc --noEmit`, `npm run build`, `npm audit` all ran in CI as written |
+| 2b | Reproducible setup | no | a stranger gets the same direct versions but not the same transitive ones: no lockfile, `npm ci` fails (R2) |
+| 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md`: `## Safe commands` (six commands that exist) and `## Forbidden actions` |
+| 3a | CI | no | `.github/workflows/sis-05.yml` runs only on pushes to `sis-05`, and its test and audit steps are `continue-on-error`, so a failing test does not fail the run |
+| 3b | Logging an agent can read | yes | Vitest `--reporter=verbose` names every test and prints the assertion on failure; `tsc` and npm print file:line errors (2.3) |
+| 3c | Security safeguards | no | input validation yes (`validation.ts`, hostile-input tests), but no secret scanning and `npm audit` does not block |
+| 3d | Review gate before merge | yes | `AGENTS.md` `## Forbidden actions`: "Do not merge: a human reviews and approves every pull request"; not enforced by the repository (R6) |
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 0
 
 **Missing evidence for the next level:**
 
 <!-- Name the rows and what would have to exist. -->
--
+- Level 1 has 3 of 4 rows (75 %, under 80 %), so the project is level 0. Missing: **1d**, a committed `package-lock.json` (the R2 mitigation).
+- Then Level 2 needs **2b**: setup that gives the same versions to a stranger, which the same lockfile plus `npm ci` provides.
+- Level 3 would need **3a** CI on every branch with blocking test steps, **3c** secret scanning and a blocking audit, and branch protection behind **3d**.
 
 ---
 
