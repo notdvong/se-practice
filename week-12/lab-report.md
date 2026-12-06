@@ -384,7 +384,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L12 | The reflection must be written by me without the assistant; it was not written yet at the commit the checker ran at. It will be added in the next commit and the checker re-run |
+| none | |
 
 ---
 
@@ -399,3 +399,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+
+During this project, I used AI to help me with the code-based part and compare it with my spreadsheet version. I was able to see that both versions passed all 8 tests (T1-T8), so they worked according to the main requirements. One thing I found interesting was that testing the code version took only 2 minutes, while testing the spreadsheet manually took 11 minutes. However, both versions still had some problems. For example, the spreadsheet formula does not check bookings beyond the first two, and the code version had 6 security issues in its development tools. Working on this project helped me see that using AI makes development easier, while checking its results is still important.
