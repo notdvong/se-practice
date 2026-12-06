@@ -1,32 +1,22 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { availabilityReason, canBook, type Booking } from './booking';
+import { checkAvailability, type Decision } from './availability';
+import { BOOKINGS, ROOM_LABEL } from './bookings';
+import { formatTime, messageFor } from './messages';
 import { explainAvailability, mockAdapter, mockFailingAdapter, type ExplainInput, type ExplainResult } from './explain';
 
-const ROOM_LABEL = 'Room A-101';
-
-const INITIAL_BOOKINGS: Booking[] = [
-  { start: 660, end: 720 },
-  { start: 810, end: 870 },
-];
-
-function toMinutes(value: string): number {
-  const [hours, minutes] = value.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
-function formatTime(value: number): string {
-  const hours = Math.floor(value / 60).toString().padStart(2, '0');
-  const minutes = (value % 60).toString().padStart(2, '0');
-  return `${hours}:${minutes}`;
-}
+/**
+ * Part 3 of 3 — the UI display. It reads the form, calls checkAvailability() and shows
+ * isAvailable, reasonCode and message as plain React text (never innerHTML).
+ */
 
 export default function App() {
-  const [start, setStart] = useState('09:00');
-  const [end, setEnd] = useState('10:00');
-  const [now, setNow] = useState('08:30');
+  const [start, setStart] = useState('11:30');
+  const [durationMinutes, setDurationMinutes] = useState('60');
+  const [now, setNow] = useState('09:00');
   const [blocked, setBlocked] = useState(false);
   const [result, setResult] = useState<'idle' | 'available' | 'unavailable'>('idle');
-  const [message, setMessage] = useState('Choose a time and check availability.');
+  const [decision, setDecision] = useState<Decision | null>(null);
+  const [message, setMessage] = useState('Choose a start time and a duration, then check availability.');
   // The request the checker decided on. The explanation always describes this, never the live form values.
   const [decided, setDecided] = useState<ExplainInput | null>(null);
   const [simulateFailure, setSimulateFailure] = useState(false);
@@ -34,30 +24,22 @@ export default function App() {
   const [explanation, setExplanation] = useState<ExplainResult | null>(null);
   const explainRun = useRef(0);
 
-  const bookings = useMemo(() => INITIAL_BOOKINGS.map((booking) => ({ ...booking })), []);
+  const bookings = useMemo(() => BOOKINGS, []);
 
-  function checkAvailability(event: FormEvent<HTMLFormElement>) {
+  function runCheck(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const startMinutes = toMinutes(start);
-    const endMinutes = toMinutes(end);
-    const nowMinutes = toMinutes(now);
-    const request = { start: startMinutes, end: endMinutes, now: nowMinutes, blocked, bookings };
-    const isAvailable = canBook(request);
+    const outcome = checkAvailability({ start, durationMinutes, now, roomBlocked: blocked }, bookings);
+    const { isAvailable, reasonCode, interval } = outcome;
 
     // A new check invalidates any earlier explanation, including one still being requested.
     explainRun.current += 1;
     setExplaining(false);
     setExplanation(null);
-    setDecided({ roomLabel: ROOM_LABEL, start, end, isAvailable, reasonCode: availabilityReason(request) });
-
-    if (!isAvailable) {
-      setResult('unavailable');
-      setMessage('This time is unavailable. Check the time range, room status and existing bookings.');
-      return;
-    }
-
-    setResult('available');
-    setMessage('The room is available for this time. No booking has been created or saved.');
+    // The explanation needs a readable interval; for invalid input the button stays disabled.
+    setDecided(interval ? { roomLabel: ROOM_LABEL, start: formatTime(interval.start), end: formatTime(interval.end), isAvailable, reasonCode } : null);
+    setDecision(outcome);
+    setResult(isAvailable ? 'available' : 'unavailable');
+    setMessage(messageFor(outcome, ROOM_LABEL));
   }
 
   async function explainDecision() {
@@ -107,22 +89,22 @@ export default function App() {
             <span className="step-pill">01 / 01</span>
           </div>
 
-          <form onSubmit={checkAvailability}>
+          <form onSubmit={runCheck} noValidate>
             <label className="field-label" htmlFor="now">Current time</label>
             <div className="input-wrap">
-              <input id="now" type="time" value={now} onChange={(event) => setNow(event.target.value)} required />
+              <input id="now" type="time" value={now} onChange={(event) => setNow(event.target.value)} />
               <span className="input-hint">Used to prevent past requests</span>
             </div>
 
             <div className="time-row">
               <div>
                 <label className="field-label" htmlFor="start">Start time</label>
-                <input id="start" type="time" value={start} onChange={(event) => setStart(event.target.value)} required />
+                <input id="start" type="time" value={start} onChange={(event) => setStart(event.target.value)} />
               </div>
-              <div className="time-arrow" aria-hidden="true">→</div>
+              <div className="time-arrow" aria-hidden="true">+</div>
               <div>
-                <label className="field-label" htmlFor="end">End time</label>
-                <input id="end" type="time" value={end} onChange={(event) => setEnd(event.target.value)} required />
+                <label className="field-label" htmlFor="duration">Duration (minutes)</label>
+                <input id="duration" type="number" inputMode="numeric" step="1" value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} />
               </div>
             </div>
 
@@ -139,7 +121,13 @@ export default function App() {
             <span className="result-icon">{result === 'available' ? '✓' : result === 'unavailable' ? '!' : 'i'}</span>
             <div>
               <strong>{result === 'available' ? 'Available' : result === 'unavailable' ? 'Unavailable' : 'Ready when you are'}</strong>
-              <p>{message}</p>
+              <p className="result-message">{message}</p>
+              {decision && (
+                <dl className="result-fields">
+                  <div><dt>isAvailable</dt><dd id="out-isAvailable">{String(decision.isAvailable)}</dd></div>
+                  <div><dt>reasonCode</dt><dd id="out-reasonCode"><code>{decision.reasonCode}</code></dd></div>
+                </dl>
+              )}
             </div>
           </div>
 
@@ -188,16 +176,16 @@ export default function App() {
           </div>
           <p className="schedule-note">Fictional bookings for this demo room.</p>
           <div className="booking-list">
-            {bookings.map((booking, index) => (
-              <div className="booking-item" key={`${booking.start}-${booking.end}`}>
-                <span className="booking-time">{formatTime(booking.start)} – {formatTime(booking.end)}</span>
-                <div className="booking-detail"><span className="booking-bar" /><span>{index === 0 ? 'Seminar session' : 'Study group'}</span></div>
+            {bookings.map((booking) => (
+              <div className="booking-item" key={booking.id}>
+                <span className="booking-time">{booking.id} · {formatTime(booking.start)} – {formatTime(booking.end)}</span>
+                <div className="booking-detail"><span className="booking-bar" /><span>{booking.label}</span></div>
               </div>
             ))}
           </div>
           <div className="rule-note">
             <span className="rule-icon">✳</span>
-            <p><strong>Good to know</strong>Requests can be up to 120 minutes. A time that touches another booking is still allowed.</p>
+            <p><strong>Good to know</strong>Give a start time and a duration of 1-120 minutes. A time that touches another booking is still allowed. Checking never changes these bookings.</p>
           </div>
         </aside>
       </section>
