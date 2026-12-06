@@ -232,7 +232,7 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 <!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
 
-None of the results is simulated: every value in B8-B10 in the screenshots and in the CSV export was computed by the sheet's own formulas from the inputs typed into B3-B6. Two things to label honestly: (1) the formulas were not configured by clicking in the builder; Claude Code wrote them into an .xlsx that I imported into Google Sheets (File → Import → Replace spreadsheet), and I checked them there (the formula bar of `lowcode-T1.png` shows Sheets translating them into my Russian locale, `ЕСЛИОШИБКА(ЧАС(B3)*60+МИНУТЫ(B3);"")`). (2) The sheet is a calculator, not a booking app: there is no "Check" button, the outputs recompute on every edit, and no request is ever saved.
+None of the results is simulated: every value in B8-B10 in the screenshots and in the CSV export was computed by the sheet's own formulas from the inputs typed into B3-B6. Two things to label honestly: (1) the formulas were not configured by clicking in the builder; Claude Code wrote them into an .xlsx that I imported into Google Sheets (File → Import → Replace spreadsheet), and I checked them there (the formula bar of `lowcode-T1.png` shows them as `ЕСЛИОШИБКА(ЧАС(B3)*60+МИНУТЫ(B3);"")` because my Google account's language is Russian; Sheets only displays function names in the account's language, and the exported .xlsx stores the standard names, `IFERROR(HOUR(B3)*60+MINUTE(B3),"")`). (2) The sheet is a calculator, not a booking app: there is no "Check" button, the outputs recompute on every edit, and no request is ever saved.
 
 ---
 
@@ -306,7 +306,7 @@ The unresolved code defect is the 6 `npm audit` advisories in the dev tooling (�
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
 | Input validation and output handling | How the message is built; duration `abc`, `-5`, `<img src=x onerror=alert(1)>` on each build | ok | ok | Code: the message and codes are React text nodes, no `innerHTML`/`dangerouslySetInnerHTML` in `src/` (grep); all three give `invalid_time` (`contract.test.ts`, browser run). Sheet: all three give `invalid_time` (`lowcode-dast-*.png`); the `<img>` text stays text in the cell |
-| Permissions and public sharing | Who can open or edit each build | ok | ok | Code: runs locally only, not deployed (AGENTS.md forbids it); the repo is public but holds fictional data only. Sheet: Share → General access is Restricted (only my account) - Google's default for a new file, not changed |
+| Permissions and public sharing | Who can open or edit each build | ok | issue | Code: runs locally only, not deployed (AGENTS.md forbids it); the repo is public but holds fictional data only. Sheet: Share → General access is set to **Anyone with the link**, so anyone who gets the URL can open the sheet. The data is fictional, so nothing leaks today, but it is the deck's example of a finding; the fix is to set it back to Restricted |
 | Secrets | Keys or tokens in the source, the sheet and the screenshots | ok | ok | Code: checker A2 clean (no key-like strings, no `.env`); no API key used at all. Sheet: no Apps Script, no API connection; the screenshots show only fictional data |
 | Connector access | Which data sources each build reads, with whose rights | ok | ok | Code: none; the bookings are a constant in `src/bookings.ts`. Sheet: no connected data source, no IMPORTRANGE/IMPORTDATA; it reads only its own `Bookings` tab under my account |
 | Dependency and platform updates (SCA) | `npm audit` on the code build; who patches the builder | issue | n/a | Code: `npm audit` in CI: 6 vulnerabilities (3 moderate, 1 high, 2 critical) in dev tooling (vite, vitest, esbuild, tinypool), not upgraded. Sheet: n/a for me - Google patches Sheets; I cannot see or audit its components, I can only trust the vendor |
@@ -328,8 +328,8 @@ implementation + debugging from §7.1, in minutes.
 | Functional tests | 8/8 | 8/8 | §6: T1-T8 PASS on both; code also 19/19 contract tests in CI, sheet by hand with one screenshot per case |
 | Build and repair time | 1 min (1 + 0) | 5 min (5 + 0) | §7.1 implementation + debugging; code minutes are assistant time, low-code minutes are mine |
 | Customization | full: any rule, layout, phone layout, tests | limited: cells, formulas, dropdown; no button, no layout for phones | code-narrow.png vs the sheet screenshots; §5.3 rows 1-2 |
-| Security controls | React escaping, input parsing, CI; 6 open dev-dependency advisories | Google account sharing (Restricted), version history; platform not auditable by me | §8 rows 1, 2 and 5 |
-| Versioning / portability | git diff per commit; runs anywhere Node runs | version history inside Google; .xlsx export works, but the formulas showed in my Russian locale (`ЕСЛИОШИБКА`) and the logic lives only in cells | §7.3, `lowcode-T1.png` formula bar, `lowcode/smartschecker.xlsx` |
+| Security controls | React escaping, input parsing, CI; 6 open dev-dependency advisories | Google account sharing (found as Anyone with the link: an issue), version history; platform not auditable by me | §8 rows 1, 2 and 5 |
+| Versioning / portability | git diff per commit; runs anywhere Node runs | version history inside Google; the .xlsx export keeps the formulas with standard English names, but the logic lives only in cells and was not re-run in another tool | §7.3, `lowcode/smartschecker.xlsx` (cell B9) |
 | Ongoing cost | 0: free tools, local run; my time to patch dependencies | 0: free personal Google account; Google decides the limits and the updates | §5.1 plan, §8 row 5 |
 
 ### 9.2 The comparison prompt and the answer
@@ -367,7 +367,8 @@ Security. Do not count the sheet as secure because Google runs it. Its main cont
 | "Both builds meet the contract for T1-T8 ... both keep B1 and B2 unchanged (T8)" | §6 against README §3.5, the eleven `lowcode-*.png` screenshots, `lowcode/smartschecker-Bookings.csv` (still two rows), CI run 47655675048 (contract.test.ts 19/19) | confirmed |
 | "The overlap ranges D2:D3, E2:E3 are fixed, so a third booking row would be ignored" | Read `B9` in `lowcode/smartschecker.xlsx`: `COUNTIFS(Bookings!D2:D3,…,Bookings!E2:E3,…)` - the ranges stop at row 3, so a row 4 is outside them. I did not add a row 4 and run it | plausible |
 | "The 2 critical npm advisories are in dev/test tooling and do not reach the shipped page" | `package.json`: `dependencies` are only `react` and `react-dom`; tinypool, vitest, vite and esbuild are dev-only; the CI `vite build` log lists only `dist/index.html`, one CSS and one JS file. I did not inspect the JS bundle line by line | confirmed |
-| "Sharing is Restricted ... is an assumption until shown" (no Share-dialog screenshot) | There is no screenshot of Share → General access in `evidence/`; the report's Restricted is the default, not something I showed | confirmed |
+| "Sharing is Restricted ... is an assumption until shown" (no Share-dialog screenshot) | There is no screenshot of Share → General access in `evidence/`. When I opened the dialog, it said Anyone with the link, not Restricted, so the claim was right to doubt it; §8 now records it as an issue | confirmed |
+| "[the sheet] showed in a localized form (Russian function names) in the editor" as a portability risk | The Russian names are only how Sheets displays functions for an account set to Russian. `lowcode/smartschecker.xlsx` stores `IFERROR`, `HOUR`, `COUNTIFS` in English (read with openpyxl), so the locale does not travel with the file | unsupported |
 
 ### 9.4 My recommendation
 
@@ -375,7 +376,7 @@ Security. Do not count the sheet as secure because Google runs it. Its main cont
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
 
-Code-based. Both builds passed 8/8 (§6), so correctness does not decide it. What decides it is everything after the first run: the code build re-runs T1-T8 automatically (19/19 contract tests, 51 in all, on every push), its changes are reviewed as git diffs, and its rules sit in named files, while the sheet needed 11 minutes of hand testing (§7.1) and keeps all six rules in one nested IF with fixed booking ranges. The sheet was quick to set up (3 + 5 minutes) and good for a one-off demo, but its one advantage in §8, Google handling the platform, is also something I cannot audit (SCA n/a). The code build's real cost is the 6 npm audit advisories, which I can see and fix.
+Code-based. Both builds passed 8/8 (§6), so correctness does not decide it. What decides it is everything after the first run: the code build re-runs T1-T8 automatically (19/19 contract tests, 51 in all, on every push), its changes are reviewed as git diffs, and its rules sit in named files, while the sheet needed 11 minutes of hand testing (§7.1) and keeps all six rules in one nested IF with fixed booking ranges. The sheet was quick to set up (3 + 5 minutes) and good for a one-off demo, but its one advantage in §8, Google handling the platform, is also something I cannot audit (SCA n/a), and its main control, sharing, was set to Anyone with the link, which is an issue. The code build's real cost is the 6 npm audit advisories, which I can see and fix.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
