@@ -26,9 +26,11 @@ jobs:
       - name: Install (npm install)
         if: steps.ci.outcome != 'success'
         run: |
-          npm install --no-fund
-          # SIS 05 R2: print the lockfile npm generated, so it can be reviewed and committed.
-          echo "LOCKFILE_BASE64_BEGIN"; gzip -c package-lock.json | base64 -w0; echo; echo "LOCKFILE_BASE64_END"
+          # Install without writing a lockfile, so the tests see the repository as committed (SIS 05 R2).
+          npm install --no-fund --no-package-lock
+          # Generate the lockfile npm would write in a separate folder and print it for review.
+          mkdir -p /tmp/lock && cp package.json /tmp/lock/ && (cd /tmp/lock && npm install --package-lock-only --no-fund --no-audit)
+          echo "LOCKFILE_BASE64_BEGIN"; gzip -c /tmp/lock/package-lock.json | base64 -w0; echo; echo "LOCKFILE_BASE64_END"
       - name: Tests (npm run test:unit)
         continue-on-error: true
         run: npm run test:unit
