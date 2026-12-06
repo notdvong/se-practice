@@ -86,10 +86,10 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | time `HH:MM`, same day | `<input type="time" id="start">` | cell `Check!B4`, typed as `HH:MM` |
-| `durationMinutes` | whole number of minutes (1-120 to be available) | `<input type="number" id="duration" step="1">` | cell `Check!B5`, a number |
+| `start` | time `HH:MM`, same day | time field `<input type="time" id="start">` | cell `Check!B4`, typed as `HH:MM` |
+| `durationMinutes` | whole number of minutes (1-120 to be available) | number field `<input type="number" id="duration" step="1">` | cell `Check!B5`, a number |
 | `roomBlocked` | yes / no | checkbox switch "Room blocked for maintenance" | cell `Check!B6`, data-validation dropdown `yes` / `no` |
-| `now` | time `HH:MM` (09:00 in the tests) | `<input type="time" id="now">`, default 09:00 | cell `Check!B3`, set to 09:00 |
+| `now` | time `HH:MM` (09:00 in the tests) | time field `<input type="time" id="now">`, default 09:00 | cell `Check!B3`, set to 09:00 |
 | `bookings` | fixed list B1 10:00-11:00, B2 14:00-15:00, never changed | `BOOKINGS` constant in `src/bookings.ts`, rendered read-only | tab `Bookings`, rows B1 and B2 (start/end as text and in minutes) |
 | `isAvailable` | true / false | result card "isAvailable: true/false" | cell `Check!B8`, formula → TRUE / FALSE |
 | `reasonCode` | one of the six codes | result card "reasonCode: …" | cell `Check!B9`, nested `IF` formula |
@@ -238,14 +238,18 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min, not blocked, now 09:00 | Available · `available` | | | | |
-| T2 | 10:30, 60 min, not blocked, now 09:00 | Unavailable · `overlap` | | | | |
-| T3 | 11:30, 60 min, blocked = yes, now 09:00 | Unavailable · `room_blocked` | | | | |
-| T4 | 11:30, 0 min, now 09:00 | validation error · `invalid_time` | | | | |
-| T5 | 11:30, 121 min, now 09:00 | validation error · `too_long` | | | | |
-| T6 | 08:00, 30 min, now 09:00 | validation error · `past_time` | | | | |
-| T7 | 13:00, 60 min (ends when B2 starts), now 09:00 | Available · `available` | | | | |
-| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
+| T1 | 11:30, 60 min, not blocked, now 09:00 | Available · `available` | Available · "Room A-101 is available 11:30-12:30." · isAvailable true · `available` | PASS | | |
+| T2 | 10:30, 60 min, not blocked, now 09:00 | Unavailable · `overlap` | Unavailable · "Overlaps the booking 10:00-11:00." · isAvailable false · `overlap` | PASS | | |
+| T3 | 11:30, 60 min, blocked = yes, now 09:00 | Unavailable · `room_blocked` | Unavailable · "Room A-101 is blocked." · isAvailable false · `room_blocked` | PASS | | |
+| T4 | 11:30, 0 min, now 09:00 | validation error · `invalid_time` | Unavailable · "Enter a duration from 1 to 120 minutes, as a whole number, that ends by 24:00." · `invalid_time` | PASS | | |
+| T5 | 11:30, 121 min, now 09:00 | validation error · `too_long` | Unavailable · "A booking can last at most 120 minutes." · `too_long` | PASS | | |
+| T6 | 08:00, 30 min, now 09:00 | validation error · `past_time` | Unavailable · "Choose a start time later than now." · `past_time` | PASS | | |
+| T7 | 13:00, 60 min (ends when B2 starts), now 09:00 | Available · `available` | Available · "Room A-101 is available 13:00-14:00." · isAvailable true · `available` | PASS | | |
+| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | after T1-T7 on the page the list still reads B1 10:00-11:00 and B2 14:00-15:00 (text identical before and after); `BOOKINGS` is frozen; contract.test.ts T8 passed in CI · `unchanged` | PASS | | |
+
+---
+
+Code-based side: T1-T7 were typed into the page in headless Chrome by a Playwright script (fill the fields, click *Check availability*, read the result card), on the esbuild bundle of commit 54b1022; T8 compares the booking list text before and after. The same eight cases are also unit tests in `src/contract.test.ts` (19/19 in GitHub Actions run 47655675048).
 
 ---
 
