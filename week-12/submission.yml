@@ -57,7 +57,7 @@ review_findings:
   - "T8: the sheet only reads the Bookings tab and appends no rows, so B1 and B2 stayed unchanged after T1-T7 - PASS on both builds"
   - "invalid_time: abc, -5 and <img src=x onerror=alert(1)> as the duration gave invalid_time on both builds and ran no script"
   - "SC3 / overlap: the sheet's COUNTIFS uses fixed ranges Bookings!D2:D3 and E2:E3, so a third booking would be ignored without editing B9"
-  - "Permissions: the Google Sheet was shared as Anyone with the link - an issue in report section 8; the code build is not deployed"
+  - "lowcode/smartschecker.xlsx: the live Google Sheet it was exported from was shared as Anyone with the link - an issue in report section 8; the code build is not deployed"
   - "package.json: npm audit reports 6 advisories (2 critical, tinypool) in dev tooling of the code build; the sheet has no auditable dependencies (SCA n/a)"
 
 honesty:
