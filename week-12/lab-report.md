@@ -334,16 +334,28 @@ implementation + debugging from §7.1, in minutes.
 
 ### 9.2 The comparison prompt and the answer
 
+Sent to Claude (claude-opus-5-5), in the same Claude Code session that built the code and wrote the sheet's formulas, so it is **not** an independent reviewer; I checked its claims myself in 9.3.
+
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+[Pasted with it: lab-report.md §3 (contract), §5.2-5.4 (the sheet's configuration and limits), §6 (T1-T8 table), §7 (minutes, counts, review/versioning) and §8 (security checklist), as committed at 433ee08.]
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+Correctness. On the evidence given, both builds meet the contract for T1-T8: each row shows the observed reasonCode equal to the expected one, and both sides keep B1 and B2 unchanged (T8). The code build has stronger evidence: the same cases run as automated tests (contract.test.ts, 19/19 in CI) and in a scripted browser run, so they can be repeated on every change. The sheet's results rest on eleven hand-made screenshots of one run; a later edit to B9 would not be re-tested automatically. Neither side tests inputs outside T1-T8 equally: the code build parses HH:MM strictly, the sheet relies on Google's own time conversion (your §5.3 says so), so "25:00" or a typed date could behave differently between the two. Evidence to verify: type 25:00 and 9:5 into both start fields and compare reasonCode.
+
+Maintainability. The code build keeps validation, calculation and display in separate files with names; the sheet keeps all six rules in one nested IF in B9. Adding a rule or a third booking means editing that one expression and its overlap ranges (D2:D3, E2:E3 are fixed ranges, so a B3 row would be ignored). Evidence: add a third booking row and run a request that overlaps only it.
+
+Portability. The code build is plain files in git and builds with npm. The sheet exports to .xlsx with formulas, but its logic only exists as cell formulas, it showed in a localized form (Russian function names) in the editor, and COUNTIFS/TEXT formats may differ in other spreadsheet tools. Evidence: open lowcode/smartschecker.xlsx in another tool (LibreOffice, Excel) and re-run T1-T8.
+
+Cost. Both are zero in money on the evidence given. The code build costs maintenance time (6 open npm audit advisories). The sheet's cost is lock-in to a vendor's free tier, whose limits and terms can change. Unsupported assumption: that "free" stays free; nothing in the evidence shows the plan's terms.
+
+Security. Do not count the sheet as secure because Google runs it. Its main control is sharing; the report says Restricted is the default "not changed", but there is no screenshot of the Share dialog - that is an assumption until shown. Evidence: a screenshot of Share → General access, and of File → Version history. The sheet cannot be dependency-audited by you, so its SCA row is n/a, not ok. The code build's audit finds 2 critical advisories (tinypool) - they are in dev/test tooling; verify they do not reach the shipped page by listing what dist/ contains and that package.json dependencies are only react and react-dom. Both builds handled the XSS input as text. Unsupported in the minutes: comparing 1 minute of assistant time against 5 minutes of human time says nothing about which build is faster for a student; time both done by the same person to compare.
 ```
 
 ### 9.3 Its claims, checked
@@ -352,15 +364,18 @@ The answer, unedited:
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| "Both builds meet the contract for T1-T8 ... both keep B1 and B2 unchanged (T8)" | §6 against README §3.5, the eleven `lowcode-*.png` screenshots, `lowcode/smartschecker-Bookings.csv` (still two rows), CI run 47655675048 (contract.test.ts 19/19) | confirmed |
+| "The overlap ranges D2:D3, E2:E3 are fixed, so a third booking row would be ignored" | Read `B9` in `lowcode/smartschecker.xlsx`: `COUNTIFS(Bookings!D2:D3,…,Bookings!E2:E3,…)` - the ranges stop at row 3, so a row 4 is outside them. I did not add a row 4 and run it | plausible |
+| "The 2 critical npm advisories are in dev/test tooling and do not reach the shipped page" | `package.json`: `dependencies` are only `react` and `react-dom`; tinypool, vitest, vite and esbuild are dev-only; the CI `vite build` log lists only `dist/index.html`, one CSS and one JS file. I did not inspect the JS bundle line by line | confirmed |
+| "Sharing is Restricted ... is an assumption until shown" (no Share-dialog screenshot) | There is no screenshot of Share → General access in `evidence/`; the report's Restricted is the default, not something I showed | confirmed |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+
+Code-based. Both builds passed 8/8 (§6), so correctness does not decide it. What decides it is everything after the first run: the code build re-runs T1-T8 automatically (19/19 contract tests, 51 in all, on every push), its changes are reviewed as git diffs, and its rules sit in named files, while the sheet needed 11 minutes of hand testing (§7.1) and keeps all six rules in one nested IF with fixed booking ranges. The sheet was quick to set up (3 + 5 minutes) and good for a one-off demo, but its one advantage in §8, Google handling the platform, is also something I cannot audit (SCA n/a). The code build's real cost is the 6 npm audit advisories, which I can see and fix.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -368,7 +383,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L12 | The reflection must be written by me without the assistant; it was not written yet at the commit the checker ran at. It will be added in the next commit and the checker re-run |
 
 ---
 
