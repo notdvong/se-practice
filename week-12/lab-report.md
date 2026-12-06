@@ -103,14 +103,19 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `src/validation.ts` → `validateRequest()`, `parseTime()`, `parseDuration()` | Rules 1-3: parses `start`/`now` as `HH:MM` and `durationMinutes`; returns `invalid_time` (not whole, ≤ 0, unreadable, end after 24:00), `past_time` (start ≤ now) or `too_long` (> 120), else the request in minutes |
+| Availability calculation | `src/availability.ts` → `checkAvailability()` (and the Week 11 `availabilityReason()` kept for `canBook`); fixed data in `src/bookings.ts` | Calls validation, then rule 4 `room_blocked`, rule 5 `overlap` (`start < b.end && end > b.start`), rule 6 `available`; returns `{ isAvailable, reasonCode, overlapsWith, interval }`; only reads the frozen `BOOKINGS` |
+| UI display | `src/App.tsx` → `runCheck()` and the result card; `src/messages.ts` → `messageFor()` | Reads the form, shows Available / Unavailable, `isAvailable`, `reasonCode` and the message as React text (no `innerHTML`); lists B1 and B2 |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm install
+npx vitest run        # 3 files, 51 tests (15 booking + 19 contract + 17 explain)
+npm run build         # tsc --noEmit && vite build
+npm run dev           # then open http://localhost:5173
+npm audit
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -119,14 +124,49 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+[The contract: README.md §3 (3.1-3.5) of week-12, given to the assistant as the file week-12/README.md.]
+
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my Week 11 Smart Campus project in week-12/app (React 18 + TypeScript, Vite 6, Vitest 2). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+Plan: keep the Week 10-11 rule function and its tests, add a contract layer on top.
+
+Changed files
+- src/validation.ts (new): validateRequest() implements rules 1-3 of §3.3 in order:
+  invalid_time (duration not a whole number, <= 0, unreadable time, or end after 24:00),
+  past_time (start <= now), too_long (> 120). parseTime() accepts only HH:MM 00:00-23:59;
+  parseDuration() accepts only a plain decimal string or a number, so "abc", "" and HTML
+  become invalid_time.
+- src/availability.ts (added to): checkAvailability(request, bookings) calls the validation,
+  then rule 4 room_blocked, rule 5 overlap with start < b.end && end > b.start (touching is
+  allowed), rule 6 available. Returns { isAvailable, reasonCode, overlapsWith, interval }.
+  The Week 11 availabilityReason()/canBook() are untouched so their 15 tests still apply.
+- src/bookings.ts (new): ROOM_LABEL and BOOKINGS = B1 10:00-11:00 (600-660),
+  B2 14:00-15:00 (840-900), fictional, Object.freeze'd so a check cannot change them (SC5).
+- src/messages.ts (new): messageFor(decision) - one clear sentence per reason code (SC6).
+- src/App.tsx: end-time field replaced by "Duration (minutes)" (type=number, step 1);
+  current time defaults to 09:00; the result card shows Available/Unavailable, the message,
+  isAvailable and reasonCode as plain React text; the list shows B1 and B2 from bookings.ts.
+  The form has noValidate so the browser does not swallow invalid input before rule 1.
+  The Week 11 "Explain availability" button stays; it is disabled when the input is invalid.
+- src/styles.css: styles for the number field and the isAvailable / reasonCode line.
+- src/contract.test.ts (new): T1-T8 of §3.5 plus rule order, touching B1, an end after
+  24:00 and the hostile durations abc, -5, 1.5, empty and <img src=x onerror=alert(1)>.
+
+Tests: I ran the new and the old suites locally with a minimal stand-in for Vitest
+(19 + 15 passed) because npm install is blocked in my workspace; the real `npx vitest run`
+runs in GitHub Actions on push - read its log, not my local count. I also ran T1-T7 by hand
+in a browser on a bundle of the page and checked the booking list after them (T8).
+
+Limitations: the current time is an input, not the clock; one day only, no dates; times
+are whole minutes; no booking is ever saved; the page was rendered with React 19 from my
+workspace for screenshots (the project pins React 18.3.1); the Google fonts did not load
+in my workspace, so the screenshots use fallback fonts; npm audit reports 6 dev-dependency
+advisories (vite/vitest/esbuild/tinypool) that I did not upgrade, since that changes versions.
 ```
 
 ### 4.4 Every changed file, decided
@@ -135,13 +175,21 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `src/validation.ts` (new) | rules 1-3 as `validateRequest()` | accept | Matches §3.3 rules 1-3 and their order; I checked `start <= now` (equal is past) and `> 120` against T5/T6 and the README |
+| `src/availability.ts` | added `checkAvailability()`; old `availabilityReason()` untouched | accept | Overlap is exactly `start < b.end && end > b.start`, rules 4-6 in order; no existing rule changed, so the Week 10-11 tests still pass (15/15 in CI) |
+| `src/bookings.ts` (new) | B1 600-660, B2 840-900, frozen | accept | The fixed data of §3.1; the old page had 11:00-12:00 and 13:30-14:30, which the contract replaces |
+| `src/messages.ts` (new) | one sentence per code | accept | Every code has its own sentence (SC6); the invalid_time sentence names all three causes (whole number, 1-120, ends by 24:00), not only "1 to 120" |
+| `src/App.tsx` | duration field, result card with `isAvailable` and `reasonCode`, B1/B2 list | accept | Start + duration as the contract asks; text rendered by React, no `innerHTML`; `noValidate` keeps empty input reaching rule 1 |
+| `src/styles.css` | number field and result-line styles | accept | Presentation only |
+| `src/contract.test.ts` (new) | T1-T8 and hostile inputs | accept | Inputs and expected codes copied from §3.5; real CI run: 19/19 |
+| `.github/workflows/week-12.yml` (new, repo root) | runs install, Vitest, build, `npm audit` on push to week-12 | accept | The workspace could not install packages; CI gives the real test output. Not part of `app/` |
 
 ### 4.5 Desktop and narrow screens
 
 <!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
      page works at phone width. Write below this line -->
+
+`code-desktop.png` (1280 px): T2 on the page: now 09:00, start 10:30, 60 minutes, not blocked → **Unavailable**, "Overlaps the booking 10:00-11:00.", `isAvailable false`, `reasonCode overlap`; the schedule shows B1 10:00-11:00 and B2 14:00-15:00. `code-narrow.png` (390 px, phone width): T7: start 13:00, 60 minutes → **Available**, "Room A-101 is available 13:00-14:00.", `isAvailable true`, `reasonCode available`; the panels stack in one column. The existing `@media (max-width: 760px)` layout already handled phone width; I only gave the new number field the same style as the time fields. Both screenshots come from the page bundled with esbuild in the assistant's workspace and opened in headless Chrome (Playwright), because Vite could not be installed there; the fonts fall back to system fonts.
 
 ---
 
