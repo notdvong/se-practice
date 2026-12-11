@@ -452,12 +452,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://bolat-askar.infinityfreeapp.com |
+| Final commit | 0170ddd (the site files in `site/` at this commit are the ones on the host) |
+| Release tag | tsis-01-release (annotated, on 0170ddd) |
+| Launch date | 2026-12-11 |
+| Hosting limitations | InfinityFree free plan: no PHP mail, so the forms use `mailto:`; the server sends `Cache-Control: max-age=2592000` (30 days), so a returning visitor may see an old version until a hard refresh; a free subdomain only; files uploaded by hand through the File Manager (no deployment from git) |
+| Known limitations | the forms need a mail app on the visitor's device and I cannot see messages that were never sent; the header and footer are copied into six HTML files (review finding 4, rejected); the vibe-coding assistant was used on my existing Claude Pro plan (§1), question sent to the instructor; the Kazakh texts were reviewed by me and a native speaker, not by a professional translator |
 
 ### 9.2 Checks on the deployed site
 
@@ -465,11 +465,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | KK, RU and EN on Home and About on the live site, including my name, the menu and the switch (`evidence/lang-kk.png`, `lang-ru.png`, `lang-en.png`); the rewritten kk.js checked again after upload |
+| Every navigation path | PASS | menu Home / About / Projects / Contact, Privacy in the footer, the 404 page for /xyz with its link to Home; the menu button on my phone (T-14, T-15) |
+| Every asset (images, fonts, styles) | PASS | DevTools Network: the page, style.css, theme-init.js, bolat.jpg, en.js, ru.js, kk.js, i18n.js, main.js and favicon.svg all 200 OK (`evidence/deployed-network.png`); no web fonts are used |
+| Every form | PASS | my sister filled the "Write to me" form on her phone and it opened her mail app; the problem report tested locally with form_checks.py (36/36) |
+| Mobile layout | PASS | Samsung Galaxy S24, Chrome: compact header, menu button, no sideways scrolling (`evidence/launch-mobile.png`) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
