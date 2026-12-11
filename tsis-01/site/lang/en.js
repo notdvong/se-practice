@@ -49,7 +49,7 @@ window.I18N.en = {
   "interests.pool": "8-ball pool",
 
   "about.title": "About me",
-  "about.lead": "I am Askar, a second-year student who likes arguments, games and building things that work.",
+  "about.lead": "I am Askar, a second-year student who likes debating, games and making my own small projects.",
   "about.studyTitle": "Study",
   "about.study": "I study at KBTU, in the School of Information Technology and Engineering (SITE), and I am in my second year.",
   "about.goalTitle": "Goal",
