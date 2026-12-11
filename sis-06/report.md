@@ -92,21 +92,34 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validation.py: validate` | trims the name and checks 2-30 characters; parses the speakers and accepts only the whole numbers 2 or 3; no file access |
+| Core logic | `code/logic.py: register` | reads `data/teams.json` (missing or damaged: `list_unavailable`), applies validation, the duplicate check (ignoring case and spaces) and the capacity of 16, and appends the team only when it is registered |
+| User-facing output | `code/output.py: message, render` | turns a decision into the sentence of the contract and the printed line `status \| reason \| message` |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+cd sis-06/code
+python register.py "Night Owls" 2           # registered | registered | Team Night Owls is registered (4/16).
+python register.py "night owls " 3          # rejected | duplicate | ...
+cp data/teams.start.json data/teams.json    # reset the list to the 3 starting teams
+
+cd sis-06/code
+python run_cases.py          # the eight cases T1-T8 of report section 5, on a temporary copy
+python -m unittest -v        # the unit tests
 ```
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+`evidence/code-demo.png`: a terminal in `sis-06/code` showing `python --version` (Python 3.13.18) and
+`python run_cases.py` with all eight cases: T1 and T2 registered (4/16, 5/16), T3 `invalid_name`,
+T4 and T5 `invalid_speakers`, T6 `duplicate`, T7 `full` after the list was filled to 16, T8
+`list_unavailable` with "file unchanged: True". Run in the Linux workspace where the code was written
+(Claude's sandbox, commit 1e82659), rendered from the real terminal output.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -115,9 +128,11 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | decision | The feature: debate tournament team sign-up, out of three options (pool score recorder, boxing class booking) | I am in a debate club; the rules (length, 2-3 speakers, duplicates, capacity) fit a spreadsheet as well as code |
+| 2 | decision | Google Sheets (free Google account) as the low-code builder, not Glide or AppSheet | a sheet with formulas is allowed by the FAQ, is free, and I can export it as CSV and XLSX |
+| 3 | prompt | Asked Claude to write the contract, the eight cases and then the Python version with validation, logic and output in separate files, standard library only | the brief asks for three separate parts; no packages means nothing to audit or install |
+| 4 | decision | Rule order: list unreadable first, then name, speakers, duplicate, capacity | a damaged list must never be overwritten, so it is checked before anything else (AC6) |
+| 5 | edit | The first Sheets formula for D2 put `NOT(ISNUMBER(B))` and `B<>INT(B)` in one `OR()`; testing it showed `#VALUE!` for "two" and on every row below. Split into two nested `IF`s | spreadsheet `OR()` evaluates every argument, so `INT("two")` failed even though `ISNUMBER` was already false |
 
 ---
 
