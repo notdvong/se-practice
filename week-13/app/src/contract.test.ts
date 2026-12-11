@@ -67,3 +67,28 @@ describe('rule order and hostile input', () => {
     expect(validateRequest({ start: '25:00', durationMinutes: 30, now: '09:00' })).toEqual({ ok: false, reasonCode: 'invalid_time' });
   });
 });
+
+// Issue #9: regression test for the 121-minute message (Issue #8). It fails if the code or the message changes.
+describe('Week 13 regression, 121 minutes', () => {
+  test('C3: 121 minutes is too_long and says the limit', () => {
+    const d = run({ durationMinutes: '121' });
+    expect(d).toMatchObject({ isAvailable: false, reasonCode: 'too_long', requestedMinutes: 121 });
+    // AI review T1: pin the whole sentence, so any change to it fails this test.
+    expect(messageFor(d)).toBe(
+      '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.',
+    );
+  });
+  test('C3 boundary: 23:00 + 121 min ends after 24:00, so it stays invalid_time with the old message', () => {
+    // AI review T2: the new field and message belong to too_long only.
+    const d = run({ start: '23:00', durationMinutes: '121' });
+    expect(d).toEqual({ isAvailable: false, reasonCode: 'invalid_time' });
+    expect(messageFor(d)).toBe('Enter a duration from 1 to 120 minutes, as a whole number, that ends by 24:00.');
+  });
+  test('C2: 120 minutes, the limit, is still available', () => {
+    expect(run({ durationMinutes: '120' })).toMatchObject({ isAvailable: true, reasonCode: 'available' });
+  });
+  test('C3: the change leaves the bookings unchanged', () => {
+    run({ durationMinutes: '121' });
+    expect(JSON.stringify(BOOKINGS)).toBe(snapshot);
+  });
+});
