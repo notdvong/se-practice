@@ -105,10 +105,10 @@ At least one criterion per story, in Given / When / Then:
 | Home and About pages | US-07, FR-07 | must | 1 | done |
 | Projects page with real projects | US-02, FR-02 | must | 1 | done |
 | Contact form with validation | US-03, FR-03, NFR-05 | must | 1 | done |
-| Dark / light theme, remembered | US-05, FR-05 | should | 2 | to do |
-| Problem-report form | US-04, FR-04 | should | 2 | to do |
-| Privacy page and 404 page | US-08, US-09, FR-08, FR-09, NFR-04 | should | 2 | to do |
-| Animations on scroll (respecting reduced motion) | NFR-03 | could | 2 | to do |
+| Dark / light theme, remembered | US-05, FR-05 | should | 2 | done |
+| Problem-report form | US-04, FR-04 | should | 2 | done |
+| Privacy page and 404 page | US-08, US-09, FR-08, FR-09, NFR-04 | should | 2 | done |
+| Animations on scroll (respecting reduced motion) | NFR-03 | could | 2 | done |
 | Deploy to InfinityFree over HTTPS and test there | NFR-05, all ACs | must | 2 | to do |
 
 ### 2.5 Checkpoints
@@ -121,7 +121,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-11 | a764af0 | none | baseline, 9 FR, 7 NFR, 9 stories with criteria, backlog in 2 iterations, content inventory, privacy decisions, risks, contact method; draft PR #7 opened |
 | CP2 Design | 2026-12-11 | 4f02440, 02f9024 | none | sitemap, desktop and mobile wireframes (PlantUML salt), use-case and component diagrams, architecture with the language-switch mechanism, 3 design decisions, reused components (none) |
 | CP3 Prototype | 2026-12-11 | 98f5192 (first output), CP3 commit after it | none | audience changed to my debate club and friends (02f9024); first AI output committed unchanged in site/; my photo added with the background removed; setup and the initial prompt recorded. Risks seen: Kazakh and Russian texts need my own review; the back-to-top button shows at the top of the page; InfinityFree SSL not yet issued |
-| CP4 Quality | | | | |
+| CP4 Quality | 2026-12-11 | 83fedbd, ecd7999, 2025043, 025f346 and this commit | none | automated checks (site_checks.py, form_checks.py): first run FAIL (30, sideways scroll in RU/KK), fixed; back-to-top bug fixed; forms.js refactored with tests before and after; agentic review with 9 findings (5 accepted, 1 corrected, 3 rejected); name order corrected (Askar Bolat); translations table; 13 local tests executed; ai-evidence.md with 6 exchanges |
 | CP5 Launch | | | | |
 
 ---
@@ -262,16 +262,15 @@ Also write site/README.md (what it is, how to run and deploy, licences) and site
 
 ### 5.2 Clean-up of the generated code
 
-What you looked for, and what you found and removed. `none found` is a result when you say how you
-looked.
+What you looked for, and what you found and removed. `none found` is a result when you say how you looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | the language key `form.problemSubject` in all three files was never used (review finding 5): removed in 2025043; `grep` for every `data-i18n` key against the three files (site_checks.py) finds no missing or extra key |
+| Placeholder text | none found: `grep -rniE "lorem|ipsum|john doe|todo|fixme|example.com" site/` returns only the hint `name@example.com` in the e-mail error message, which is intended |
+| Fabricated claims | none kept: I compared each project text with my repositories (PP2 TSIS1-4 and the Tourism IS README) and confirmed I wrote all four PP2 projects without starter code; the team project lists only my own part; my name order was wrong (Askar is my first name) and was corrected in 025f346 |
+| Exposed secrets | none found: `grep -rniE "password|secret|token|api_key|PRIVATE KEY" site/` returns only the rule in AGENTS.md and the word "secrets" in a project description; the forms need no key (mailto) |
+| Unnecessary packages | none found: there is no `package.json`, no `node_modules`, no CDN; the only external URL in `site/` is my GitHub profile |
 
 ---
 
@@ -284,14 +283,18 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Menu: About | navigation | Мен туралы | Обо мне | About |
+| Menu: Projects | navigation | Жобалар | Проекты | Projects |
+| Menu: Contact | navigation | Байланыс | Контакты | Contact |
+| Button on Home | button | Жобаларым | Мои проекты | See my projects |
+| Theme button label (screen readers) | button | Қараңғы және ашық тақырыпты ауыстыру | Переключить тёмную и светлую тему | Switch between dark and light theme |
+| Form send button | button | Жіберу | Отправить | Send |
+| Empty field | validation | Бұл өрісті толтырыңыз. | Заполните это поле. | Please fill in this field. |
+| Invalid e-mail | validation | Дұрыс поштаны жазыңыз, мысалы name@example.com. | Введите правильную почту, например name@example.com. | Please write a valid e-mail, like name@example.com. |
+| Page title of Projects | metadata | Асқар Болат \| Жобалар | Аскар Болат \| Проекты | Askar Bolat \| Projects |
+| Photo alt text | metadata | Асқар Болаттың портреті | Портрет Аскара Болата | Portrait of Askar Bolat |
+| My name | content | Асқар Болат | Аскар Болат | Askar Bolat |
+| 404 heading | content | Мұндай бет жоқ | Такой страницы нет | This page does not exist |
 
 ### 6.2 Review and encoding
 
@@ -312,12 +315,15 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, NFR-07 | T-02, T-03 | PASS |
+| AC-02 | FR-02 | T-06; projects checked against my repositories (section 5.2) | PASS |
+| AC-03 | FR-03, NFR-05 | T-07, T-08, T-13 | PASS |
+| AC-04 | FR-04 | T-08 | PASS |
+| AC-05 | FR-05 | T-10, T-11; theme kept after reload and on another page (light -> dark -> dark) | PASS |
+| AC-06 | FR-06, NFR-01 | T-01, T-04 (FAIL), T-05 | PASS |
+| AC-07 | FR-07 | T-03 (About renders); content read on the About page | PASS |
+| AC-08 | FR-08, NFR-04 | T-06 (Privacy reachable from the footer); content read on the Privacy page | PASS |
+| AC-09 | FR-09 | T-15 | |
 
 ### 7.2 Executed tests
 
@@ -327,18 +333,21 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | At 375 px open Home, press the menu button, then press Esc | menu hidden, opens with all links, `aria-expanded=true`, closes on Esc | hidden before, visible after click, aria-expanded=true, closed by Esc | PASS | local, Chromium 1243 (Playwright), 375x800 |
+| T-02 | language switching | On Projects in English choose KK in the header | same page in Kazakh, `lang=kk`, translated title | URL /projects.html?lang=kk, lang=kk, title "Асқар Болат \| Жобалар", h1 "Жобалар" | PASS | local, Chromium 1243, 1280x900 |
+| T-03 | language switching | Choose RU, then click About in the menu | About opens in Russian | URL /about.html?lang=ru, h1 "Обо мне" | PASS | local, Chromium 1243 |
+| T-04 | responsive layout | site_checks.py: 5 pages x 3 languages x 2 themes at 320, 375, 768, 1280, 1920 px (first run) | no horizontal scroll anywhere | 30 problems: RU sideways scroll at 320/375 px (395 px wide), KK at 320 px (324 px) | FAIL | local, Chromium 1243, at f7f4898 (before 83fedbd) |
+| T-05 | responsive layout | Same run after the fix in 83fedbd | no horizontal scroll anywhere | "no problems found, RESULT: PASS (0 problem(s))" | PASS | local, Chromium 1243, at 83fedbd |
+| T-06 | links | site_checks.py requests every internal link of every page (English, light) | every link answers 200 | no broken link reported | PASS | local, Chromium 1243 |
+| T-07 | forms | form_checks.py: submit the message form empty, then with "not-an-email", then a 2-letter message, in kk / ru / en | translated error, focus on the first wrong field, nothing opened | all 3 languages: correct error texts, focus on the name field, no mailto opened | PASS | local, Chromium 1243 |
+| T-08 | forms | form_checks.py: valid message; then problem report (projects, translation, description) | mailto to emailmetestacc0@gmail.com; report subject "Problem report" with page, kind, description | both opened correctly in kk, ru and en; 36/36 checks | PASS | local, Chromium 1243 |
+| T-09 | accessibility | site_checks.py: alt on every image and text contrast in both themes; press Tab once on Home | every image has alt; contrast 4.5:1 or more; first Tab reaches the skip link | no image without alt, no contrast problem; first Tab: "Skip to content", visible | PASS | local, Chromium 1243 |
+| T-10 | accessibility | Read `aria-pressed` of the theme button in light theme, click, read again | false, then true | false -> true | PASS | local, Chromium 1243 |
+| T-11 | error handling | Block localStorage (it throws), open About in Kazakh and click the theme button | page still works, no script error | 0 page errors, h1 "Мен туралы", theme switched to dark | PASS | local, Chromium 1243, storage disabled |
+| T-12 | error handling | Block the request for img/bolat.jpg and open Home in Russian | the alt text is shown and the layout does not break | alt "Портрет Аскара Болата", page width 1280 px (no overflow) | PASS | local, Chromium 1243, image blocked |
+| T-13 | error handling | form_checks.py: type `<img src=x onerror=alert(1)>` as the name and send | no element is created from visitor text | 0 `img[src=x]` elements | PASS | local, Chromium 1243 |
+| T-14 | browser compatibility | Open the public URL on my phone; switch KK / RU / EN and the theme; open the menu | everything works as on desktop | (to be observed) | | |
+| T-15 | deployed-site | Open https://bolat-askar.infinityfreeapp.com and https://bolat-askar.infinityfreeapp.com/xyz | HTTPS with no warning; the 404 page for /xyz | (to be observed) | | |
 
 ### 7.3 Automated checks
 
@@ -346,10 +355,30 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| `tests/site_checks.py` (Playwright, Chromium) | 30 page loads: html lang, translated keys, alt text, contrast 4.5:1, no horizontal scroll at 5 widths, console errors, internal links | first run FAIL (30), after 83fedbd PASS (0) |
+| `tests/form_checks.py` (Playwright, Chromium) | both forms in kk / ru / en: required, e-mail, length, focus, mailto contents, HTML injection | PASS 36/36, before and after the refactoring |
+| `tests/check_tsis.py` (course checker) | site hygiene W1-W6 (no ID / phone, UTF-8, alt, languages, AGENTS.md) | W1-W6 PASS |
+| `node --check` | JavaScript syntax of js/*.js | no errors |
 
 ```text
-(paste here)
+30 page loads checked (5 pages x 3 languages x 2 themes, widths [320, 375, 768, 1280, 1920])
+about.html kk dark: horizontal scroll at 320px (324px)
+about.html kk light: horizontal scroll at 320px (324px)
+about.html ru dark: horizontal scroll at 320px (395px)
+... (30 lines, full output in ai-evidence.md exchange 3)
+RESULT: FAIL (30 problem(s))
+
+--- after 83fedbd and after the review fixes (025f346):
+30 page loads checked (5 pages x 3 languages x 2 themes, widths [320, 375, 768, 1280, 1920])
+no problems found
+RESULT: PASS (0 problem(s))
+
+--- form_checks.py:
+PASS [en] empty message form shows a 'required' error
+PASS [en] focus moves to the first invalid field
+PASS [en] invalid e-mail is refused
+... (36 lines)
+RESULT: PASS (36/36 checks passed)
 ```
 
 ### 7.4 Manual user test
@@ -381,10 +410,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | FR-01 to FR-09 and the NFRs were pasted into the initial prompt (exchange 2); the review prompt pointed to report.md section 2; site/AGENTS.md repeats the acceptance criteria |
+| Repository map | the file layout was in the initial prompt (pages, css/, js/, lang/); site/README.md has a table of every file and its job |
+| Constraints | free static hosting (InfinityFree), no framework, no CDN, no student ID / phone / address, mailto instead of a mail server, texts in one file per language, contrast 4.5:1 |
+| Relevant files | for testing and debugging: tests/site_checks.py and css/style.css; for refactoring: js/forms.js and contact.html; for the review: the whole site/ at ecd7999, read-only |
 
 ### 8.2 The agentic review
 
@@ -392,8 +421,10 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+Review the code in tsis-01/site in read-only mode: do not change any file. Check it against my requirements and acceptance criteria in report.md section 2, and against security, accessibility and maintainability. For each finding give the file and line, a severity and the evidence, and a suggested fix.
 ```
+
+The full response with all nine findings is exchange 6 in `ai-evidence.md`.
 
 ### 8.3 Suggestions and decisions
 
@@ -401,11 +432,15 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Light-theme name gradient ends in amber #f59e0b, about 2.0:1 on the background (NFR-03) | accepted | large text needs 3:1; I checked the colour values myself | `css/style.css` line 13 changed to #c2410c in 2025043; site_checks.py PASS |
+| 2 | Security headers in `.htaccess` may be skipped if the host has no mod_headers (NFR-05) | accepted | cannot be known before deployment, so it must be checked on the live site | the response headers on the deployed site, recorded in section 7.5 |
+| 3 | Theme button does not say which theme is on | accepted | screen-reader users should hear the state | `aria-pressed` added (HTML) and kept in sync in `js/main.js`, 2025043; test: false in light, true after click |
+| 4 | `color-mix()` header background is dropped by older browsers | accepted | one line fixes it with no downside | fallback `background: var(--bg)` in `css/style.css` line 56, 2025043 |
+| 5 | GitHub link opens a new tab without saying so | accepted | it surprises keyboard and screen-reader users | hidden "(opens in a new tab)" text in three languages, `ui.newTab`, 2025043; the Russian footer reads "GitHub(откроется в новой вкладке)" to a screen reader |
+| 6 | Unused key `form.problemSubject`: delete it or use it | corrected | neither option alone: I deleted the key and added a comment in `js/forms.js` saying why the subject stays English (I filter reports by that subject in my inbox) | 2025043: key removed from the three files, comment above `subject: "Problem report"`; form_checks.py 36/36 |
+| 7 | "My role: everything" on four projects may be unsupported (AC-02) | rejected | I wrote Ultimate Racer, Database Snake, Pygame Paint and PhoneBook myself, with no starter code | my repository github.com/notdvong/PP2_Ask, folders TSIS1-TSIS4 |
+| 8 | Header and footer copied into six pages: move to PHP includes | rejected | for six pages PHP adds server code that is harder to test locally and goes against design decision 1 (no server code); the trade-off is documented | section 4.4, decision 1 |
+| 9 | Public e-mail can be harvested by spam bots | rejected | it is a separate account made for this site, and hiding it would break the mailto links AC-03 and AC-04 need | section 3.2 (e-mail row), section 3.4 |
 
 ---
 
