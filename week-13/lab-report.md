@@ -636,3 +636,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      it is the student's own input. Issue #5's test now pins both the code and the limit." -->
 
 <!-- Write your reflection below this line -->
+
+I opened the #8 and #9 and worked on separate branches. Because of the splitting week-13 stayed safe and all changes went onto fix/duration-feedback, so if something gone wrong nothing on week-13 would be broken. toContain in T1 was a weak assertion, a reworded sentence could pass, that finding was found by claude, which was  a great finding. But it did give me a finding that the echoed number could be huge like 9999... and it would never reach too_long, but rule 1 actually stops it as invalid_time, so there no problem. I also did not have a reviewer, that was bad, because the reviewer would approve the work before changing the branch, maybe he could find some more mistakes and pr #10 wouldnt stay open. 2 of the 5 gates failed and in this case no merge is correct I think
