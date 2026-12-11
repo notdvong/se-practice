@@ -140,6 +140,11 @@ $ npm run test:unit   (GitHub Actions run 48762001108, commit bf4d1b9, Node 22, 
 
 <!-- What evidence/issues.png shows: the board or the list, and where each issue is. Write below this line -->
 
+`evidence/issues.png` is the Issues list of notdvong/se-practice, filter `is:issue state:open`:
+2 open, 0 closed. #9 "Add a regression test for 121 minutes" with the label `test`, and #8 "Improve
+feedback for invalid duration > 120" with the label `enhancement`, both opened by notdvong and
+assigned to me (my avatar on the right). Both are in the "Open" status.
+
 ---
 
 ## 4. Task 3 — the branch and the change
@@ -479,28 +484,84 @@ Your turn (§8.2, graded as your judgement): pick at least three, with at least 
 What you sent, exactly (the deck's prompt, then the file list and test command you gave it):
 
 ```text
-(paste here)
+Draft a bounded background-agent task for a 121-minute validation test. Use an isolated feature branch and fictional test data only. Allow only repository inspection, focused edits and local tests. Return a diff, test output and a reviewable PR description. Require human approval before merge; do not deploy. Files: week-13/app/src/validation.ts, availability.ts, messages.ts, bookings.ts, contract.test.ts, booking.test.ts. Test command: cd week-13/app && npm run test:unit
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+**Background-agent task: 121-minute validation regression test**
+
+**1. Goal**
+Add or strengthen an automated regression test showing that a 121-minute request is rejected with reason code `too_long` and a message that names the 120-minute limit. A 120-minute request must stay `available`, and the existing bookings must be unchanged. The only outcome is test coverage. No booking rule, rule order or booking data changes.
+
+**2. Workspace (isolation)**
+- Work on a new branch from the current integration branch, e.g. `agent/test-121-minutes` from `week-13`.
+- Run in a disposable sandbox: a container or CI runner with a fresh clone, no access to the developer's machine, and network only for `npm install` from the public registry.
+- Use only fictional data already in the repository: Room A-101, B1 10:00–11:00, B2 14:00–15:00, current time 09:00. Never use real names, rooms or bookings.
+
+**3. Allowed actions**
+- **Inspect:** read any file under `week-13/app/`, especially `src/validation.ts`, `src/availability.ts`, `src/messages.ts`, `src/bookings.ts`, `src/contract.test.ts` and `src/booking.test.ts`.
+- **Edit:** only `src/contract.test.ts`, and `src/booking.test.ts` if needed. Add test cases or tighten assertions there.
+- **Run:** `cd week-13/app && npm install` (once) and `npm run test:unit`. It may run the tests as often as needed.
+
+**4. Not allowed**
+- Editing `validation.ts`, `availability.ts`, `messages.ts`, `bookings.ts`, `App.tsx`, `package.json`, the lockfile, CI files or anything outside `week-13/app/src/*.test.ts`.
+- Adding dependencies.
+- Reading, creating or printing secrets, `.env` files or tokens.
+- Any production access, deployment, `npm publish` or release.
+- Pushing to `main` or `week-13`, merging, force-pushing, rewriting history, or approving a pull request.
+- Changing an expected value just to make a failing test pass. A failing test is reported, not hidden.
+
+**5. Limits**
+- At most **30 minutes** of runtime and **10 test runs**.
+- At most **2 files** changed and about **60 lines** of diff.
+- If it can't finish within these limits, it stops and reports what it has.
+
+**6. What it must return**
+1. The branch name and the **diff** (`git diff week-13...agent/test-121-minutes`).
+2. The **full output** of `npm run test:unit`, before and after the change, with the pass/fail counts.
+3. A **pull request into `week-13`**, opened as a draft, with:
+   - `## Problem`: which issue it addresses.
+   - `## Changed files`
+   - `## Test evidence`: the test names, the C2 and C3 results, and the counts.
+   - `## Risks`
+4. A short note listing anything it could not do or was unsure about.
+
+**7. Human approval**
+A human reviewer (the repository owner or a classmate) reads the diff and the test output and approves the PR before any merge. Only the human merges into `week-13`. Nothing is deployed.
+
+**8. Rollback**
+- Before the merge: close the PR and delete the `agent/…` branch. Nothing else was touched.
+- After the merge: revert the merge commit on `week-13` (`git revert -m 1 <merge>`) through a new PR, and re-run `npm run test:unit` to confirm the suite is back to its previous count.
+
+**9. Done when**
+- The suite passes.
+- The new test fails if the 121-minute message stops naming 120, or if the code changes from `too_long`.
+- C2 (120 minutes) is still `available`.
+- The bookings are unchanged.
+- The PR is waiting for human review.
 ```
 
 ### 9.2 My background-agent task
 
 | | |
 | --- | --- |
-| Goal (the issue) | |
-| Allowed files | |
-| Allowed commands | |
-| Runtime limit | |
-| Sandbox | |
-| Forbidden | |
-| Must return | |
-| Human approval | |
-| Rollback | |
+| Goal (the issue) | Issue #9: a regression test that 11:30 + 121 min is `too_long` with the exact new message, 120 min stays `available`, a long request past 24:00 stays `invalid_time`, and B1/B2 are unchanged. Tests only: no rule, order, message or data changes. |
+| Allowed files | edit: `week-13/app/src/contract.test.ts` only; read: everything under `week-13/app/` |
+| Allowed commands | `git switch -c agent/test-121-minutes week-13`, `git diff`, `git add`, `git commit`, `git push origin agent/test-121-minutes`; `cd week-13/app && npm ci` once; `npm run test:unit` |
+| Runtime limit | 30 minutes in total and at most 10 test runs; stop and report when either is reached |
+| Sandbox | a fresh clone in a throwaway CI runner or container; no access to my laptop; network only to the npm registry for the one install; a token that can push only `agent/*` branches of notdvong/se-practice |
+| Forbidden | reading or printing secrets, `.env` files or tokens; production access and any deployment or publish; a direct push or merge into `main` or `week-13`; force-push or history rewrite; editing source files, `package.json`, the lockfile or CI; adding dependencies; approving its own PR; changing an expected value to make a test pass |
+| Must return | the branch `agent/test-121-minutes`, the diff against `week-13`, the full test log before and after (counts), and a draft PR into `week-13` with Problem (#9), Changed files, Test evidence, Risks |
+| Human approval | I (notdvong) and a classmate reviewer read the diff and the test log; only a human approves and merges into `week-13`; nothing is deployed |
+| Rollback | before merge: close the PR and delete the branch; after merge: a new PR with `git revert -m 1 <merge commit>` on `week-13`, then `npm run test:unit` must show the old count again |
+
+What I changed from the AI's draft: it did not name the issue, so the goal now says #9; it said the
+agent "may run the tests as often as needed" and also "at most 10 test runs", so I kept only the
+limit; it allowed editing `booking.test.ts` too, which the task does not need, so only
+`contract.test.ts` may change; it allowed `npm install`, which can change the lockfile, so it is
+`npm ci`; I added the 23:00 boundary case to the goal, from the AI review (§8.2, T2).
 
 ### 9.3 The merge gate
 
