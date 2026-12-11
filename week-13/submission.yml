@@ -12,7 +12,7 @@ week: "13"
 
 student:
   name: Askar Bolat
-  student_id:          # as in KBTU records, e.g. 00X000000
+  student_id: "25B031178"
   github: notdvong
 
 assistant:
