@@ -71,7 +71,7 @@ At least 6 stories:
 | ID | As a … I want … so that … |
 | --- | --- |
 | US-01 | As a Kazakh- or Russian-speaking visitor I want to switch the site to my language on any page so that I can read everything without a translator. |
-| US-02 | As a friend I want to see the projects Bolat has made, with what he did and the technologies, so that I can see what he builds and try his games. |
+| US-02 | As a friend I want to see the projects Askar has made, with what he did and the technologies, so that I can see what he builds and try his games. |
 | US-03 | As a member of Askar's debate club I want to send Askar a message from the site so that I can contact him without knowing his phone number. |
 | US-04 | As a visitor who found a broken link or a wrong translation I want to report the problem so that Askar can fix it. |
 | US-05 | As a visitor reading at night I want to switch to a dark theme so that the page is comfortable for my eyes, and I want it to stay dark when I come back. |
@@ -86,7 +86,7 @@ At least one criterion per story, in Given / When / Then:
 | --- | --- | --- | --- | --- |
 | AC-01 | US-01 | I am on the Projects page in English | I choose "Қазақша" in the header | the Projects page reloads in Kazakh, including the menu, buttons and page title, and the address keeps `?lang=kk` |
 | AC-02 | US-02 | I open the Projects page | the page loads | I see at least four real projects, each with a title, a description, technologies and my role, and no project I did not do |
-| AC-03 | US-03 | I am on the Contact page | I submit the message form with an empty name or an invalid e-mail | the form is not sent and a message in my language says which field is wrong; with valid fields my mail app opens addressed to Bolat |
+| AC-03 | US-03 | I am on the Contact page | I submit the message form with an empty name or an invalid e-mail | the form is not sent and a message in my language says which field is wrong; with valid fields my mail app opens addressed to Askar |
 | AC-04 | US-04 | I am on the Contact page | I fill the problem form with a page, a kind and a description of 10+ characters and submit | my mail app opens with the subject "Problem report" and the page, kind and description in the body |
 | AC-05 | US-05 | the site is in the light theme | I press the theme button and then reload or open another page | the dark theme is applied and stays applied |
 | AC-06 | US-06 | I open any page on a 375 px wide screen | I press the menu button | the menu opens with all links, and the page has no horizontal scrolling |
