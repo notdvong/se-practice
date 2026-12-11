@@ -10,7 +10,7 @@ assignment: "sis-06"            # do not edit
 
 student:
   name: Askar Bolat
-  student_id:                   # e.g. 00X000000
+  student_id: "25B031178"
   group: CSCI2208
   github: notdvong
 
