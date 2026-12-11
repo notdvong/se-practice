@@ -453,8 +453,8 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://bolat-askar.infinityfreeapp.com |
-| Final commit | 0170ddd (the site files in `site/` at this commit are the ones on the host) |
-| Release tag | tsis-01-release (annotated, on 0170ddd) |
+| Final commit | 98a8f2a (tagged; `site/` is identical to 0170ddd, the last commit that changed the site, and is what is on the host) |
+| Release tag | tsis-01-release (GitHub release "TSIS release", on 98a8f2a) |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: no PHP mail, so the forms use `mailto:`; the server sends `Cache-Control: max-age=2592000` (30 days), so a returning visitor may see an old version until a hard refresh; a free subdomain only; files uploaded by hand through the File Manager (no deployment from git) |
 | Known limitations | the forms need a mail app on the visitor's device and I cannot see messages that were never sent; the header and footer are copied into six HTML files (review finding 4, rejected); the vibe-coding assistant was used on my existing Claude Pro plan (§1), question sent to the instructor; the Kazakh texts were reviewed by me and a native speaker, not by a professional translator |
