@@ -621,7 +621,10 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| A1 | The regression test for 121 minutes (`src/contract.test.ts`, "C3: 121 minutes is too_long and says the limit") is on `fix/duration-feedback` (0f3b3b0, 55 passed) but not on `week-13`, because PR #10 was not merged: NO MERGE, no human approval (§9.3). |
+| L1 | No reviewer and no classmate whose PR I reviewed: I asked the instructor to pair me and nobody was assigned before the deadline, so there are no GitHub usernames to give. |
+| L7 | No review was received on PR #10 (`evidence/pr-review.png`: "Reviewers: No reviews"), so there are no comments to answer and no decision. |
+| L8 | No classmate's PR was available to review, for the same reason. |
 
 ---
 
