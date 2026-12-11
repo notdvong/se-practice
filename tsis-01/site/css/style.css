@@ -93,7 +93,6 @@ h3 { font-size: 1.25rem; }
 .card:hover { transform: translateY(-4px); border-color: var(--accent); }
 .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; border-radius: 20px 20px 0 0; background: var(--grad); }
 .role { color: var(--muted); }
-.code-link { margin: .8rem 0 0; font-weight: 700; }
 .tech { display: inline-block; font-size: .85rem; font-weight: 700; color: var(--accent); background: var(--chip); padding: .25rem .7rem; border-radius: 999px; margin: 0; }
 .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
 .chips li { padding: .6rem 1.1rem; border-radius: 999px; background: var(--chip); font-weight: 700; border: 1px solid var(--border); }

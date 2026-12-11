@@ -63,7 +63,6 @@ window.I18N.en = {
   "projects.title": "Projects",
   "projects.lead": "Things I have built. Each one is in my GitHub.",
   "projects.roleLabel": "My role:",
-  "projects.viewCode": "View the code",
   "projects.github": "My code on GitHub",
   "projects.racer.title": "Ultimate Racer",
   "projects.racer.desc": "A racing game in Pygame with a menu, settings and a leaderboard saved between games.",

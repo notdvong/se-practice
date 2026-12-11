@@ -63,7 +63,6 @@ window.I18N.ru = {
   "projects.title": "Проекты",
   "projects.lead": "То, что я сделал. Всё это есть в моём GitHub.",
   "projects.roleLabel": "Моя роль:",
-  "projects.viewCode": "Посмотреть код",
   "projects.github": "Мой код на GitHub",
   "projects.racer.title": "Ultimate Racer",
   "projects.racer.desc": "Гоночная игра на Pygame с меню, настройками и таблицей рекордов, которая сохраняется между играми.",
