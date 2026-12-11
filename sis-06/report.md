@@ -418,10 +418,10 @@ T1-T8 all as expected again (8/8), and the unit tests pass.
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | The team names, because it's the people who applied for the tournament, and if some team misses their chance to get in because of the system's problems, it would be really bad. |
+| Trust boundaries | The sheet can be opened by anyone with the link, but only as a reader, so they can't change anything; they can only see why they were rejected and who else is participating. |
+| Attack surfaces | They would try to break it through the input fields, or maybe even try to change the sheet and its formulas, but that wouldn't work. |
+| Likely misuse | They would probably try to register with another team's name, so that team can't participate in the cup. |
 
 ### 7.2 Inspection
 
@@ -432,7 +432,7 @@ T1-T8 all as expected again (8/8), and the unit tests pass.
 | Input / output handling | `code/validation.py` (name and speakers rules), `code/output.py` (what is printed); ran hostile input against my own CLI (§7.3 DAST) | issue | the speakers value "²" crashes the program with `ValueError` (`str.isdigit()` accepts superscript digits, `validation.py:15`); a name with a line break is accepted and splits the printed line in two (`validation.py: clean_name` only trims the ends) |
 | Injection or XSS | the code paths where the team name goes: JSON file (`logic.py: save_teams`, `json.dump`), terminal (`output.py: render`); no HTML, no SQL, no shell | ok | `<script>alert(1)</script>` and `"; DROP TABLE teams; --` are stored as plain JSON strings and printed as text (§7.3 DAST); nothing interprets them. They would become XSS only if a future web page showed the list with `innerHTML` |
 | Permissions | who can change the data: code: anyone who can write `data/teams.json` on the machine; low-code: whoever has edit access to the sheet | ok | code: the file is in my repository, run locally only; low-code: an editor can also overwrite formula cells (§4.4); the sheet is shared "Anyone with the link" (see Public sharing) |
-| Public sharing | the Google Sheet's Share settings; the repository visibility | issue | the sheet's General access is set to "Anyone with the link" (I changed it from Restricted on 2026-12-11): anyone who gets the link can open it, and as an editor could overwrite formulas or old rows; the repository is public but holds only fictional team names, no personal data |
+| Public sharing | the Google Sheet's Share settings; the repository visibility | issue | the sheet's General access is "Anyone with the link" with the role Viewer (I changed it from Restricted on 2026-12-11): anyone who gets the link can read every team name and result, but cannot change formulas or rows; the repository is public but holds only fictional team names, no personal data |
 | Secrets | the code and the export for keys, passwords, tokens; `ruff --select S` (bandit rules) | ok | no secret is needed (no API, no database login); `grep -rniE "password|token|secret|api_key"` in `code/` and `lowcode/` finds nothing; ruff S: "All checks passed!" |
 
 ### 7.3 SAST, DAST and SCA
@@ -518,7 +518,7 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 | Confirmed defects | code: finding 1 ("²" crashed the program), 3 (parallel registrations lose teams), 4 (line breaks in names split the output), 5 (run_cases.py asserts nothing, no CLI or hostile-input tests), 6 (`lower()` instead of `casefold()`), 9 (one exit code for rejected and error), 10 (unused import); low-code: the `#REF!` formula in row 25 that rejected every speaker count (§4.3) |
 | Fixes | finding 1 in 58f83fd and finding 4 in 86a4ccb, each with a unit test (9 tests OK, T1-T8 8/8 after both); low-code row 25 repaired by re-copying the formulas (`evidence/lowcode-formula.png`) |
 | Remaining limitations | no lock or atomic write (findings 2 and 3): two captains registering at the same second can lose a registration, and a crash during a write can empty the list; the message for a name with a control character still only speaks of length; run_cases.py still prints instead of asserting; the sheet cannot really "append" and any editor can overwrite formulas (§4.4) |
-| Residual security risks | the Google Sheet is shared "Anyone with the link" (§7.2), so anyone who gets the link can open it, and change it if the role is Editor; whoever can write `data/teams.json` can change the list without any check; the fixes are only as good as the cases I thought of (DAST covered 10 inputs) |
+| Residual security risks | the Google Sheet is shared "Anyone with the link" as Viewer (§7.2), so anyone who gets the link can read all registrations; whoever can write `data/teams.json` can change the list without any check; the fixes are only as good as the cases I thought of (DAST covered 10 inputs) |
 
 ### 9.2 Release decision
 
