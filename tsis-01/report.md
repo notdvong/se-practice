@@ -1,7 +1,7 @@
 # TSIS #01 — Report: Vibe-Coded Personal Website
 
 **Name:** Bolat Askar
-**Group:** 
+**Group:** CSCI2208 (course code; I could not find my group code and asked the instructor)
 **Date:** 2026-12-11
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
