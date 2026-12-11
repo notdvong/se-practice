@@ -118,8 +118,8 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
-| CP2 Design | | | | |
+| CP1 Requirements | 2026-12-11 | a764af0 | none | baseline, 9 FR, 7 NFR, 9 stories with criteria, backlog in 2 iterations, content inventory, privacy decisions, risks, contact method; draft PR #7 opened |
+| CP2 Design | 2026-12-11 | (this commit, see PR #7) | none | sitemap, desktop and mobile wireframes (PlantUML salt), use-case and component diagrams, architecture with the language-switch mechanism, 3 design decisions, reused components (none) |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
@@ -185,29 +185,37 @@ A contact form on the Contact page plus a public e-mail address (emailmetestacc0
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+Home (index.html)                 header on every page: menu, KK | RU | EN, theme button
+├── About (about.html)            education, interests, goal
+├── Projects (projects.html)      5 project cards
+├── Contact (contact.html)
+│   ├── Message form              -> visitor's mail app
+│   └── Problem-report form       -> visitor's mail app
+├── Privacy (privacy.html)        linked from the footer
+└── 404 (404.html)                any unknown address (.htaccess ErrorDocument)
+Every page: ?lang=kk | ru | en
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | `design/wireframe-desktop.puml` (PlantUML salt) |
+| Mobile | `design/wireframe-mobile.puml` (PlantUML salt) |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case | `design/use-case.puml` |
+| Structure | component | `design/components.puml` |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Six static HTML pages sharing one header, footer, stylesheet (`css/style.css`) and scripts (`js/main.js`, `js/i18n.js`, `js/forms.js`); see `design/components.puml`. |
+| Navigation | The same menu on every page (Home, About, Projects, Contact; Privacy in the footer); below 768 px it collapses into a menu button; a back-to-top button on long pages. |
+| Language switching | Every visible text has a key (`data-i18n="nav.about"`); `lang/kk.js`, `lang/ru.js` and `lang/en.js` hold the texts. The switch reloads the same page with `?lang=xx`, `i18n.js` fills every key, sets `<html lang>`, the title and the description. Without `?lang` the last choice (localStorage) or English is used. |
+| Storage | No server storage and no database. Only the theme and language choice are kept in the visitor's own localStorage. Forms are not stored: they open a `mailto:` link. |
 
 ### 4.4 Design decisions
 
@@ -215,8 +223,9 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Plain HTML, CSS and JavaScript with no framework or build step | React + Vite, as in my team project | Simple to upload to InfinityFree and to explain, nothing to install; but the header is repeated in six HTML files |
+| 2 | Texts in one file per language, applied by keys | three copies of every page (index-kk.html, …) | one place to fix a text and no page can be forgotten in one language; but text appears only after the script runs (English is in the HTML as a fallback) |
+| 3 | Forms open the visitor's mail app (`mailto:`) | a PHP mail script or a form service like Formspree | no server, password or third party, and InfinityFree's free plan blocks PHP mail anyway; but the visitor needs a mail app, and I cannot see messages that were not sent |
 
 ### 4.5 Reused components
 
@@ -225,7 +234,7 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | no template, CSS framework, icon set, web font or library: icons are inline SVG written for this site, fonts are the visitor's system fonts | n/a |
 
 ---
 

@@ -1,0 +1,20 @@
+@startsalt wireframe-mobile
+' Low-fidelity mobile wireframe (Home), 375 px
+{+
+  { <b>Bolat A. | [KK|RU|EN] | (moon) | [ = ] }
+  ---
+  [   photo   ]
+  <b>Hi, I am Bolat
+  2nd-year SITE student
+  [ See my projects ]
+  [ Contact me ]
+  ---
+  <b>Featured projects
+  [Ultimate Racer]
+  [Database Snake]
+  [Pygame Paint]
+  ---
+  { GitHub | e-mail | Privacy }
+  [ ^ top ]
+}
+@endsalt
