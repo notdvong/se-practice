@@ -300,10 +300,10 @@ first four each at least once. Use the columns of your three languages.
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | The first texts in all three languages were written by Claude (Opus 5.5). I read every page in Kazakh and Russian on the deployed site myself; Russian was fine. My sister, a native Kazakh speaker, found the Kazakh too literal (§7.4), so 15 Kazakh strings were rewritten in a natural, first-person style and I checked them again on the site. No other translation tool was used. |
+| How the switch keeps the visitor on the same page | the KK / RU / EN links only change `?lang=` in the current address (`js/i18n.js` builds them from `location.pathname`), so About stays About (`evidence/lang-*.png`: about.html?lang=ru, ?lang=en); internal links carry `?lang` to the next page; the choice is also saved in localStorage |
+| `lang` attribute per language | `i18n.js` sets `<html lang="kk">`, `"ru"` or `"en"`; site_checks.py checks it on every page in every language (30 loads, PASS) |
+| UTF-8 and Kazakh letters checked on the deployed site | every page has `<meta charset="utf-8">` and the server sends `Content-Type: text/html; charset=UTF-8` (`evidence/deployed-headers.png`); Kazakh letters ә, ғ, қ, ң, ө, ұ, ү, і show correctly on the live site (`evidence/lang-kk.png`) |
 
 ---
 
@@ -387,7 +387,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| My sister (native Kazakh speaker), on her phone | opened https://bolat-askar.infinityfreeapp.com, switched the language, found the projects, filled the "Write to me" form | everything worked and looked good, she liked the photo; but the Kazakh texts were "sometimes confusing or even bad": "Сәлем, мен / Асқар Болат" read like a word-for-word translation, not like a person talking | rewrote 15 Kazakh strings in `site/lang/kk.js` to sound natural, e.g. "Сәлем, мен" → "Сәлем! Менің атым", "Маған жазу" → "Маған жазыңыз", "Пул (8 шар)" → "Бильярд (пул)", the Home introduction and every About text; re-ran site_checks.py (PASS, 0 problems) and form_checks.py (36/36) and uploaded the new kk.js |
 
 ### 7.5 Security and dependability
 
