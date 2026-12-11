@@ -55,11 +55,18 @@ export type Decision = {
   overlapsWith?: Booking;
   /** The checked interval in minutes, when the input was valid. */
   interval?: { start: number; end: number };
+  /** The duration the student entered, for the too_long message only (Issue #8). */
+  requestedMinutes?: number;
 };
 
 export function checkAvailability(request: ContractRequest, bookings: readonly Booking[]): Decision {
   const validated = validateRequest(request);
-  if (!validated.ok) return { isAvailable: false, reasonCode: validated.reasonCode };
+  if (!validated.ok) {
+    const { reasonCode, durationMinutes } = validated;
+    return durationMinutes === undefined
+      ? { isAvailable: false, reasonCode }
+      : { isAvailable: false, reasonCode, requestedMinutes: durationMinutes };
+  }
 
   const { start, end } = validated.request;
   const interval = { start, end };

@@ -1,4 +1,5 @@
 import type { Decision, ReasonCode } from './availability';
+import { MAX_DURATION_MINUTES } from './validation';
 
 /** Part of the UI display: the sentence the student sees for each reason code (SC6). Plain text only. */
 export function formatTime(minutes: number): string {
@@ -24,5 +25,9 @@ export function messageFor(decision: Decision, roomLabel = 'Room A-101'): string
   }
   if (reasonCode === 'overlap') return 'Overlaps an existing booking.';
   if (reasonCode === 'available') return `${roomLabel} is available.`;
+  // Issue #8: say what was entered, the limit, and what to do. The reason code stays too_long.
+  if (reasonCode === 'too_long' && decision.requestedMinutes !== undefined) {
+    return `${decision.requestedMinutes} minutes is too long: a booking can last at most ${MAX_DURATION_MINUTES} minutes. Choose ${MAX_DURATION_MINUTES} minutes or less, or split it into two bookings.`;
+  }
   return FIXED[reasonCode];
 }

@@ -15,7 +15,7 @@ export type ValidRequest = { start: number; end: number; now: number; durationMi
 
 export type ValidationResult =
   | { ok: true; request: ValidRequest }
-  | { ok: false; reasonCode: Extract<ReasonCode, 'invalid_time' | 'past_time' | 'too_long'> };
+  | { ok: false; reasonCode: Extract<ReasonCode, 'invalid_time' | 'past_time' | 'too_long'>; durationMinutes?: number };
 
 export const MAX_DURATION_MINUTES = 120;
 export const DAY_END = 24 * 60;
@@ -52,7 +52,8 @@ export function validateRequest(raw: RawRequest): ValidationResult {
   if (start <= now) return { ok: false, reasonCode: 'past_time' };
 
   // Rule 3: more than 120 minutes.
-  if (duration > MAX_DURATION_MINUTES) return { ok: false, reasonCode: 'too_long' };
+  // The entered duration goes back with the code, so the message can repeat it (Issue #8).
+  if (duration > MAX_DURATION_MINUTES) return { ok: false, reasonCode: 'too_long', durationMinutes: duration };
 
   return { ok: true, request: { start, end, now, durationMinutes: duration } };
 }
