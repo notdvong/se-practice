@@ -41,6 +41,12 @@ class ContractTests(unittest.TestCase):
         for bad in ("1", "4", "two", "", "2.5", "-2", True):
             self.assertEqual(validate("Night Owls", bad)[0], "invalid_speakers", bad)
 
+    def test_finding1_superscript_digit_is_invalid_not_a_crash(self):
+        self.assertEqual(validate("Night Owls", "²")[0], "invalid_speakers")
+        d = register(self.path, "Night Owls", "²")
+        self.assertEqual(d["reason"], "invalid_speakers")
+        self.assertEqual(len(self.teams()), 3)
+
     def test_duplicate_ignores_case_and_spaces(self):
         register(self.path, "Night Owls", "2")
         d = register(self.path, "night owls ", "3")

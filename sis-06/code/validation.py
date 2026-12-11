@@ -16,7 +16,11 @@ def parse_speakers(raw):
     if isinstance(raw, int):
         return raw
     if isinstance(raw, str) and raw.strip().isdigit():
-        return int(raw.strip())
+        # isdigit() is also true for "²" and other digits int() cannot read (review finding 1)
+        try:
+            return int(raw.strip())
+        except ValueError:
+            return None
     return None
 
 
