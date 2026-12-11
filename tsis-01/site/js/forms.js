@@ -1,58 +1,87 @@
 /* Contact form (FR-03) and problem report (FR-04): validate, then open the visitor's mail app.
-   Nothing is sent to a server and nothing is stored. Visitor text is never inserted as HTML. */
+   Nothing is sent to a server and nothing is stored. Visitor text is never inserted as HTML.
+   The rules of both forms are in one table, FORMS; one function validates any form. */
 (function () {
   "use strict";
   var TO = "emailmetestacc0@gmail.com";
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var t = function (k) { return (window.I18n && window.I18n.t(k)) || k; };
 
-  function setError(form, name, key) {
-    var input = form.elements[name];
-    var box = form.querySelector("#" + input.id + "-err");
-    box.textContent = key ? t(key) : "";
+  // Rule kinds. Each returns null when the value is fine, otherwise the key of the error text.
+  var RULES = {
+    text: function (v, r) {
+      v = v.trim();
+      if (v === "") return "err.required";
+      return v.length >= r.min && v.length <= r.max ? null : r.error;
+    },
+    email: function (v, r) {
+      v = v.trim();
+      if (v === "") return "err.required";
+      return EMAIL_RE.test(v) ? null : r.error;
+    },
+    choice: function (v) { return v ? null : "err.choose"; }
+  };
+
+  // Every field of every form, in the order the visitor sees them.
+  var FORMS = {
+    "message-form": {
+      fields: {
+        name:    { rule: "text",  min: 2,  max: 80,   error: "err.name" },
+        email:   { rule: "email",                     error: "err.email" },
+        message: { rule: "text",  min: 10, max: 1000, error: "err.message" }
+      },
+      mail: function (v) {
+        return {
+          subject: t("form.messageSubject") + ": " + v.name,
+          body: v.message + "\n\n" + v.name + " <" + v.email + ">"
+        };
+      }
+    },
+    "problem-form": {
+      fields: {
+        page:        { rule: "choice" },
+        kind:        { rule: "choice" },
+        description: { rule: "text", min: 10, max: 1000, error: "err.description" }
+      },
+      mail: function (v) {
+        return {
+          subject: "Problem report",
+          body: "Page: " + v.page + "\nKind: " + v.kind + "\nLanguage: " + (window.I18n ? window.I18n.lang : "") +
+                "\n\n" + v.description
+        };
+      }
+    }
+  };
+
+  function showError(form, input, key) {
+    form.querySelector("#" + input.id + "-err").textContent = key ? t(key) : "";
     if (key) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
-    return !key;
-  }
-  function len(v, min, max) { v = v.trim(); return v.length >= min && v.length <= max; }
-  function openMail(subject, body, form) {
-    form.querySelector(".status").textContent = t("form.opening");
-    window.location.href = "mailto:" + TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  }
-  function firstInvalid(form) {
-    var el = form.querySelector("[aria-invalid='true']");
-    if (el) el.focus();
   }
 
-  var msg = document.getElementById("message-form");
-  if (msg) {
-    msg.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = msg.elements;
-      var ok = [
-        setError(msg, "name", f.name.value.trim() === "" ? "err.required" : (len(f.name.value, 2, 80) ? null : "err.name")),
-        setError(msg, "email", f.email.value.trim() === "" ? "err.required" : (EMAIL_RE.test(f.email.value.trim()) ? null : "err.email")),
-        setError(msg, "message", f.message.value.trim() === "" ? "err.required" : (len(f.message.value, 10, 1000) ? null : "err.message"))
-      ].every(Boolean);
-      if (!ok) { firstInvalid(msg); return; }
-      openMail(t("form.messageSubject") + ": " + f.name.value.trim(),
-        f.message.value.trim() + "\n\n" + f.name.value.trim() + " <" + f.email.value.trim() + ">", msg);
+  // Validates every field (so every error is shown at once); returns the trimmed values, or null.
+  function validate(form, spec) {
+    var values = {}, ok = true, firstBad = null;
+    Object.keys(spec.fields).forEach(function (name) {
+      var rule = spec.fields[name], input = form.elements[name];
+      var error = RULES[rule.rule](input.value, rule);
+      showError(form, input, error);
+      if (error) { ok = false; firstBad = firstBad || input; }
+      values[name] = input.value.trim();
     });
+    if (firstBad) firstBad.focus();
+    return ok ? values : null;
   }
 
-  var prob = document.getElementById("problem-form");
-  if (prob) {
-    prob.addEventListener("submit", function (e) {
+  Object.keys(FORMS).forEach(function (id) {
+    var form = document.getElementById(id);
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var f = prob.elements;
-      var ok = [
-        setError(prob, "page", f.page.value ? null : "err.choose"),
-        setError(prob, "kind", f.kind.value ? null : "err.choose"),
-        setError(prob, "description", f.description.value.trim() === "" ? "err.required" : (len(f.description.value, 10, 1000) ? null : "err.description"))
-      ].every(Boolean);
-      if (!ok) { firstInvalid(prob); return; }
-      openMail("Problem report",
-        "Page: " + f.page.value + "\nKind: " + f.kind.value + "\nLanguage: " + (window.I18n ? window.I18n.lang : "") +
-        "\n\n" + f.description.value.trim(), prob);
+      var values = validate(form, FORMS[id]);
+      if (!values) return;
+      var m = FORMS[id].mail(values);
+      form.querySelector(".status").textContent = t("form.opening");
+      window.location.href = "mailto:" + TO + "?subject=" + encodeURIComponent(m.subject) + "&body=" + encodeURIComponent(m.body);
     });
-  }
+  });
 })();
