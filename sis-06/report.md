@@ -545,7 +545,9 @@ Ready with conditions, because all 8 tests pass and the crash is fixed, but two 
 
 <!-- Write your reflection below this line -->
 
-**Next improvement:**
+The AI wrote me the Google Sheets formulas, that saved whole bunch of time. Both Python version and Google Sheets one passed 8/8 tests eventually but there were some problems. First sheets formula crashed on "two" and the Python code crashed on ², it also accepted line breaks in names which was found out later in review. Also AI's finding (٣) was wrong. The formula broke at row 25 and it was #REF! instead of the formula, that took some time for me to detect and correct manually. Spreadsheet was a lot easier to set up and use, but some hidden mistake that was hard to detect could ruin the whole event, that has to be avoided and the Python version has some restrictions like registering one team at a time to not glitch the systems, but honestly thats not big of a deal for a 16 teams tournament, would still use the Python version
+
+**Next improvement:** I would make it so at least two captains can be registering at the same time, and fix the list getting emptied when saving crashes.
 
 ---
 
