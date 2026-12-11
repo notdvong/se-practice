@@ -142,10 +142,10 @@ T4 and T5 `invalid_speakers`, T6 `duplicate`, T7 `full` after the list was fille
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets (web, in Google Chrome) |
+| Plan (`free` and its name) | free (free personal Google account) |
+| Built-in AI used? (`no` / `yes`: what it generated) | no: Gemini in Sheets was not used; the formulas were written by Claude in chat (disclosed in AI_USAGE.md and §11) and typed into the sheet by me |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `lowcode/debate-cup-signup.xlsx` (whole workbook with formulas), `lowcode/debate-cup-signup-Register.csv`, `lowcode/debate-cup-signup-Settings.csv`, and `lowcode/debate-cup-signup-Register-before-fix.csv` (the export with the broken row 25, kept as evidence) |
 
 ### 4.2 Configuration
 
@@ -153,22 +153,36 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | tab **Register**: one row per sign-up attempt, column A team name, column B speakers, typed by hand; tab **Settings**: B1 = 16 (the capacity, also the "list is readable" signal) |
+| Rules | column D ("Reason"), one nested `IF` per row in the contract's order: Settings!B1 not a number → `list_unavailable`; `LEN(TRIM(A))` outside 2-30 → `invalid_name`; B not a number, or not a whole number 2-3 → `invalid_speakers`; `SUMPRODUCT` over the rows above with the same `LOWER(TRIM(name))` and reason `registered` → `duplicate`; `COUNTIF` of `registered` above ≥ Settings!B1 → `full`; else `registered` |
+| Outputs | column C status (`registered` / `rejected` / `error`), column D reason, column E message (`SWITCH` on the reason, with `TRIM(A)` and the count for the name), column F "Registered so far" (`COUNTIF(D$2:Dn,"registered")`) |
+| Sample data | rows 2-4: Red Lions, Blue Foxes, Iron Owls (the starting list of 3); then the test rows of §5 and some extra rows of my own (Soul Society, "naruto", "2 each", GTA 4/5/6/SA, Lucia) |
+| Expressions | `IF`, `ISNUMBER`, `INT`, `LEN`, `TRIM`, `LOWER`, `SUMPRODUCT`, `COUNTIF`, `SWITCH`; my sheet's locale is Russian, so Sheets shows them as `ЕСЛИ`, `ЕЧИСЛО`, `ДЛСТР`, `СЖПРОБЕЛЫ` (`evidence/lowcode-formula.png`) |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| A formula cannot write: Sheets cannot "append the team to the list" the way the code does | every attempt is a row, and the formulas only count the rows above that were `registered`; the list is those rows |
+| Spreadsheet `OR()` evaluates all its arguments, so `INT("two")` gave `#VALUE!` and broke every row below | split into two nested `IF`s: first `ISNUMBER`, then the range check (found before I built it, §3.4 row 5) |
+| Cutting or deleting a cell after filling the formulas silently turns references into `#REF!`: row 25 rejected every speaker count, and a test I ran showed `invalid_speakers` for 2 (`evidence/lowcode-defect-ref.png`, `lowcode/debate-cup-signup-Register-before-fix.csv`) | copied C24:F24 over C25:F40 again; checked D25 shows `B25` in the formula bar (`evidence/lowcode-formula.png`); I now type over inputs instead of cutting cells |
+| There is no "file can't be read" event in a sheet | T8 is simulated by clearing the capacity cell Settings!B1, which every row reads |
+| Clearing Settings!B1 recomputes the whole sheet, so earlier, already registered rows also show `list_unavailable` while it is empty | restore 16 and they come back; noted as a difference from the code, where old registrations stay in the file |
+| My Google account's locale is Russian: formulas use `;` and Russian function names | I pasted the formulas with `,` and Sheets translated them; no change of locale was needed |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+
+- **Simulated failure (T8):** a real "list cannot be read" failure does not exist in a sheet; it is
+  simulated by clearing Settings!B1. The result shown is produced by the formulas, not typed in.
+- **Incomplete: no real "add to list".** A registration is a row whose formula says `registered`;
+  nothing is moved to a separate list, and anyone with edit access could change old rows.
+- **Incomplete: no form in front of the sheet.** Inputs are typed straight into cells; there is no
+  Google Form, so a user can also overwrite a formula cell.
+- Nothing in columns C-F was typed by hand: every result is a formula (checked in the .xlsx export:
+  no cell in Register contains `#REF!` after the fix).
 
 ---
 
@@ -181,16 +195,18 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 The cases run **in this order on one list** that starts with 3 teams (Red Lions, Blue Foxes, Iron
 Owls); T7 first fills the list to 16; T8 makes the list unreadable.
 
+Code: `python run_cases.py` at 1e82659 (output in `evidence/code-demo.png`). Low-code: the Register tab, rows as named, exported in `lowcode/debate-cup-signup-Register.csv`; in the sheet I ran T3-T6 after the list was full, which gives the same results because the name, speakers and duplicate rules come before the capacity rule.
+
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | "Night Owls", 2 | `registered`, "Team Night Owls is registered (4/16)." | | | | |
-| T2 | boundary | "Argumentative Penguins Society" (30 characters), 3 | `registered`, "Team Argumentative Penguins Society is registered (5/16)." | | | | |
-| T3 | boundary | "Argumentative Penguins Society!" (31 characters), 2 | `invalid_name`, "Enter a team name of 2 to 30 characters."; list still 5 | | | | |
-| T4 | boundary | "Quiet Storm", 1 | `invalid_speakers`, "A team has 2 or 3 speakers."; list still 5 | | | | |
-| T5 | invalid | "Quiet Storm", "two" | `invalid_speakers`, "A team has 2 or 3 speakers."; list still 5 | | | | |
-| T6 | repeated | "night owls " (lower case, space at the end), 3 | `duplicate`, "A team called night owls is already registered."; list still 5 | | | | |
-| T7 | boundary | the list filled to 16 teams, then "Late Comets", 2 | `full`, "The tournament is full: 16 of 16 teams."; list still 16 | | | | |
-| T8 | error | the list made unreadable (code: teams.json damaged; Sheets: the capacity cell on the Settings sheet cleared), then "Fresh Start", 2 | `list_unavailable`, "Registration is unavailable right now. Nothing was saved; try again later."; nothing written | | | | |
+| T1 | normal | "Night Owls", 2 | `registered`, "Team Night Owls is registered (4/16)." | registered, "Team Night Owls is registered (4/16)."; list 4 (`python run_cases.py`) | PASS | row 5: registered, "Team Night Owls is registered (4/16).", so far 4 | PASS |
+| T2 | boundary | "Argumentative Penguins Society" (30 characters), 3 | `registered`, "Team Argumentative Penguins Society is registered (5/16)." | registered, "Team Argumentative Penguins Society is registered (5/16)."; list 5 | PASS | row 6: registered, "... is registered (5/16).", so far 5 | PASS |
+| T3 | boundary | "Argumentative Penguins Society!" (31 characters), 2 | `invalid_name`, "Enter a team name of 2 to 30 characters."; list still 5 | rejected, invalid_name, "Enter a team name of 2 to 30 characters."; list 5 | PASS | row 24: rejected, invalid_name, "Enter a team name of 2 to 30 characters."; count unchanged (16: run after the list was full, the name rule comes first) | PASS |
+| T4 | boundary | "Quiet Storm", 1 | `invalid_speakers`, "A team has 2 or 3 speakers."; list still 5 | rejected, invalid_speakers, "A team has 2 or 3 speakers."; list 5 | PASS | row 25 (after fixing the `#REF!` defect, §4.3): rejected, invalid_speakers, "A team has 2 or 3 speakers."; count unchanged | PASS |
+| T5 | invalid | "Quiet Storm", "two" | `invalid_speakers`, "A team has 2 or 3 speakers."; list still 5 | rejected, invalid_speakers, "A team has 2 or 3 speakers."; list 5 | PASS | row 26: rejected, invalid_speakers, "A team has 2 or 3 speakers." (also rows 8 "naruto", 15 "two", 16 "2 each") | PASS |
+| T6 | repeated | "night owls " (lower case, space at the end), 3 | `duplicate`, "A team called night owls is already registered."; list still 5 | rejected, duplicate, "A team called night owls is already registered."; list 5 | PASS | row 27 ("night owls" with spaces at the end): rejected, duplicate, "A team called night owls is already registered."; count unchanged | PASS |
+| T7 | boundary | the list filled to 16 teams, then "Late Comets", 2 | `full`, "The tournament is full: 16 of 16 teams."; list still 16 | rejected, full, "The tournament is full: 16 of 16 teams."; list 16 | PASS | rows 22-23 after 16 registered (I typed "Yooo", 3 and "Fresh Start", 2 instead of "Late Comets", 2): rejected, full, "The tournament is full: 16 of 16 teams.", so far 16 | PASS |
+| T8 | error | the list made unreadable (code: teams.json damaged; Sheets: the capacity cell on the Settings sheet cleared), then "Fresh Start", 2 | `list_unavailable`, "Registration is unavailable right now. Nothing was saved; try again later."; nothing written | error, list_unavailable, "Registration is unavailable right now. Nothing was saved; try again later."; file unchanged: True | PASS | Settings!B1 cleared: every row, including the new attempts, shows error, list_unavailable, "Registration is unavailable right now...", so far 0 (`evidence/lowcode-T8.png`); restored to 16 afterwards | PASS |
 
 ---
 

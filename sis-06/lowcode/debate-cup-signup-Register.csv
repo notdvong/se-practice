@@ -1,0 +1,27 @@
+Team name,Speakers,Status,Reason,Message,Registered so far
+Red Lions,2,registered,registered,Team Red Lions is registered (1/16).,1
+Blue Foxes,3,registered,registered,Team Blue Foxes is registered (2/16).,2
+Iron Owls,2,registered,registered,Team Iron Owls is registered (3/16).,3
+Night Owls,2,registered,registered,Team Night Owls is registered (4/16).,4
+Argumentative Penguins Society,3,registered,registered,Team Argumentative Penguins Society is registered (5/16).,5
+Soul Society,2,registered,registered,Team Soul Society is registered (6/16).,6
+Konoha village,naruto,rejected,invalid_speakers,A team has 2 or 3 speakers.,6
+Konoha village,2,registered,registered,Team Konoha village is registered (7/16).,7
+Night Owls   ,3,rejected,duplicate,A team called Night Owls is already registered.,7
+Silver Hawks,2,registered,registered,Team Silver Hawks is registered (8/16).,8
+Greem Wolves,2,registered,registered,Team Greem Wolves is registered (9/16).,9
+Orange crabs,2,registered,registered,Team Orange crabs is registered (10/16).,10
+Pink flamingooo,3,registered,registered,Team Pink flamingooo is registered (11/16).,11
+Brown Moose,two,rejected,invalid_speakers,A team has 2 or 3 speakers.,11
+Late commets,2 each,rejected,invalid_speakers,A team has 2 or 3 speakers.,11
+GTA 6,2,registered,registered,Team GTA 6 is registered (12/16).,12
+GTA 4,3,registered,registered,Team GTA 4 is registered (13/16).,13
+GTA 5,2,registered,registered,Team GTA 5 is registered (14/16).,14
+GTA SA,2,registered,registered,Team GTA SA is registered (15/16).,15
+Lucia,2,registered,registered,Team Lucia is registered (16/16).,16
+Yooo,3,rejected,full,The tournament is full: 16 of 16 teams.,16
+Fresh Start,2,rejected,full,The tournament is full: 16 of 16 teams.,16
+Argumentative Penguins Society!,2,rejected,invalid_name,Enter a team name of 2 to 30 characters.,16
+Quiet Storm,1,rejected,invalid_speakers,A team has 2 or 3 speakers.,16
+Quiet Storm,two,rejected,invalid_speakers,A team has 2 or 3 speakers.,16
+night owls   ,3,rejected,duplicate,A team called night owls is already registered.,16
