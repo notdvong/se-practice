@@ -323,7 +323,7 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | AC-06 | FR-06, NFR-01 | T-01, T-04 (FAIL), T-05 | PASS |
 | AC-07 | FR-07 | T-03 (About renders); content read on the About page | PASS |
 | AC-08 | FR-08, NFR-04 | T-06 (Privacy reachable from the footer); content read on the Privacy page | PASS |
-| AC-09 | FR-09 | T-15 | |
+| AC-09 | FR-09 | T-15 | PASS |
 
 ### 7.2 Executed tests
 
@@ -346,8 +346,8 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-11 | error handling | Block localStorage (it throws), open About in Kazakh and click the theme button | page still works, no script error | 0 page errors, h1 "Мен туралы", theme switched to dark | PASS | local, Chromium 1243, storage disabled |
 | T-12 | error handling | Block the request for img/bolat.jpg and open Home in Russian | the alt text is shown and the layout does not break | alt "Портрет Аскара Болата", page width 1280 px (no overflow) | PASS | local, Chromium 1243, image blocked |
 | T-13 | error handling | form_checks.py: type `<img src=x onerror=alert(1)>` as the name and send | no element is created from visitor text | 0 `img[src=x]` elements | PASS | local, Chromium 1243 |
-| T-14 | browser compatibility | Open the public URL on my phone; switch KK / RU / EN and the theme; open the menu | everything works as on desktop | (to be observed) | | |
-| T-15 | deployed-site | Open https://bolat-askar.infinityfreeapp.com and https://bolat-askar.infinityfreeapp.com/xyz | HTTPS with no warning; the 404 page for /xyz | (to be observed) | | |
+| T-14 | browser compatibility | Open the public URL on my phone; switch KK / RU / EN and the theme; open the menu | everything works as on desktop | compact header with the menu button, dark theme, all three languages, menu and theme button worked (`evidence/launch-mobile.png`) | PASS | deployed, Samsung Galaxy S24, Chrome (Android) |
+| T-15 | deployed-site | Open https://bolat-askar.infinityfreeapp.com and https://bolat-askar.infinityfreeapp.com/xyz; DevTools Network on Home | HTTPS with no warning; my 404 page for /xyz; every file 200 | no "Not secure" warning; /xyz showed my 404 page; all 10 site files 200 OK, CSP and security headers present (`evidence/deployed-network.png`, `evidence/deployed-headers.png`) | PASS | deployed, Chrome on my Windows laptop |
 
 ### 7.3 Automated checks
 
@@ -393,12 +393,14 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | ok | the site opens at https://bolat-askar.infinityfreeapp.com without a warning; `.htaccess` redirects HTTP to HTTPS (T-15) |
+| Input validation | ok | both forms check every field in the browser (required, 2-80 / 10-1000 characters, e-mail format, a choice); visitor text is only set with `textContent`; form_checks.py 36/36, including the HTML-injection case (T-07, T-08, T-13) |
+| Secret handling | ok | no password, key or token anywhere: the forms use `mailto:`, so no mail server or API key is needed; `grep` for secrets finds none (§5.2) |
+| Authentication (`none`, or the threat model) | none | the site has no login and no private content: everything on it is meant to be public (§3.2) |
+| Graceful failure | ok | blocked localStorage: the page still works (T-11); a missing photo shows its alt text (T-12); an unknown address gets my 404 page (T-15); no JavaScript: the English text is in the HTML |
+| Backup of source files | ok | the whole source is in git, branch `tsis-01` of github.com/notdvong/se-practice, and in `site/` of every checkpoint commit; the host is only a copy |
+
+Security headers on the deployed site (review finding 2), read in DevTools: `Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self' mailto:; frame-ancestors 'none'; base-uri 'self'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` (`evidence/deployed-headers.png`).
 
 ---
 
