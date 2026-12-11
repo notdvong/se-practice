@@ -524,12 +524,14 @@ I would select Python code for this feature because the Google Sheet is missing 
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
+
+Ready with conditions, because all 8 tests pass and the crash is fixed, but two captains registering at the exact same moment can lose a registration. So the organiser must make it so the teams sign up one by one.
 
 ---
 
