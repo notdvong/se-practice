@@ -218,16 +218,49 @@ How you made sure the assistant made no automatic changes, and what it was given
 
 <!-- Write below this line -->
 
+I asked Claude (claude.ai, Claude Opus 5.5) in the same session that wrote the code, with my own
+prompt saying it may not create, edit or delete any file. It was given the repository (sis-06/code
+and report.md §2.3) and could run commands; its reproductions ran on temporary copies in /tmp.
+`git status --short sis-06` was empty before and after the review (checked in the session at
+5b3d44f). It is not an independent reviewer: the same assistant built the code.
+
 What you sent, exactly:
 
 ```text
-(paste here)
+Review the code in sis-06/code read-only: you may not create, edit or delete any file. Check correctness against the contract in sis-06/report.md section 2.3, security, maintainability, testing and failure handling. For each finding give the file and line, why it is a problem, and how to reproduce it.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+Read-only review of sis-06/code (at commit 5b3d44f). I created, edited and deleted no file in the repository: `git status` on sis-06/ was empty before and after. Every reproduction ran on a temporary copy of the list in /tmp via --list.
+
+I checked against the contract in report §2.3 (rules 1–6 in order, the outputs and the error messages) and the areas you asked for. Summary: the normal paths all follow the contract, and T1–T8 pass. I found 10 candidate findings: 1 high, 4 medium, 5 low.
+
+| # | File : line | Area | Severity | Why it's a problem | How to reproduce |
+| 1 | validation.py:18–19 | correctness, failure handling | high | str.isdigit() is true for superscript and other Unicode digits such as ², but int("²") raises ValueError. The program crashes with a traceback instead of answering invalid_speakers (contract rule 3). | python register.py "Night Owls" "²" gives ValueError: invalid literal for int() with base 10: '²' |
+| 2 | logic.py:25–27 | failure handling | medium | open(path, "w") empties the file first, then writes. If writing fails halfway (disk full, the process killed, a power cut), teams.json is left empty or damaged. Every later attempt then answers list_unavailable (AC6), and all registrations are lost. | Fault injection: make json.dump raise inside register(). The file afterwards is '', and the next attempt answers list_unavailable. |
+| 3 | logic.py:33 → :46 | correctness, failure handling | medium | Read, change, write with no lock. Two registrations at the same time can each read the old list and overwrite each other, and a reader can hit a half-written file. Registrations are lost silently, and the 16-team cap can be bypassed. | 13 parallel register.py runs on a list of 3: the list ended with 10 teams, not 16, and several runs exited with code 1. |
+| 4 | validation.py:9 | security (output), correctness | medium | clean_name only trims the ends. Names with line breaks or other control characters pass rule 2 and are stored. The printed line is split, so a fake second line can be forged, and the list holds an unreadable name. | python register.py $'Evil\nTeam' 2 prints "registered | registered | Team Evil" and then, on its own line, "Team is registered (4/16)." The list stores 'Evil\nTeam'. |
+| 5 | test_register.py, run_cases.py | testing | medium | run_cases.py only prints results and asserts nothing, so it can never fail. No test covers the CLI (register.py: argument parsing, exit code), hostile input (², control characters), or the write failure. That's why findings 1, 2 and 4 went unnoticed. | Read run_cases.py: no assert, and it always exits 0. grep -n "register.py\|²" test_register.py finds nothing. |
+| 6 | logic.py:40 | correctness | low | The duplicate check uses .lower(), not .casefold(), so Straße and STRASSE count as different teams. Contract rule 4 says "ignoring case". | Register Straße, then STRASSE: both are registered (4/16, then 5/16). |
+| 7 | validation.py:18 | correctness | low | Other Unicode digits are converted: "٣" (Arabic-Indic three) is accepted as 3. Harmless, but the contract says a whole number 2 or 3 and doesn't define the script. | python register.py "Night Owls" "٣" → registered |
+| 8 | output.py:17 | maintainability | low | message() has no branch for list_unavailable. It's the fallback for any unknown reason, so a typo in a reason code would show "Registration is unavailable…" and hide the bug. | Read lines 5–17: any reason not listed reaches line 17. |
+| 9 | register.py:20 | failure handling | low | Exit code 1 means both "rejected" (a normal answer) and "error" (the list is unreadable), so a script calling the program can't tell them apart. | A damaged list and an invalid name both exit with 1. |
+| 10 | logic.py:3 | maintainability | low | import os is unused (ruff F401). | ruff check --select F code/ gives logic.py:3:8: F401 |
+
+Checked and found consistent with the contract:
+- The rule order (1–6) is correct: the list is read first, then name → speakers → duplicate → capacity.
+- A damaged or missing list returns list_unavailable and writes nothing (T8, unit tests).
+- Names are only ever written as JSON strings and printed as text. There's no eval, shell, SQL or HTML anywhere.
+- There are no secrets and no third-party packages.
+
+Your turn (graded as your judgement, §6.2): label at least five findings:
+- confirmed: you reproduced it yourself, e.g. ran the command.
+- plausible: could be true, but you didn't verify it.
+- unsupported: the code or a test contradicts it.
+
+Then choose two confirmed findings to fix. Findings 1 and 4 are the most meaningful and the easiest to re-test, but it's your choice.
 ```
 
 ### 6.2 The findings, investigated
@@ -238,11 +271,16 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | speakers "²" crashes the program | failure handling | `python register.py "Night Owls" "²"` on a temporary list; `code/validation.py` lines 18-19 | confirmed | traceback `ValueError: invalid literal for int() with base 10: '²'` from `code/validation.py:19`; `isdigit()` is true for "²" |
+| 2 | a failed write leaves teams.json empty | failure handling | `code/logic.py:25-27`; the fault injection (json.dump made to raise) | plausible | shown only with a simulated failure: the file became '' and the next attempt answered list_unavailable; no real crash or full disk was observed |
+| 3 | two registrations at the same time lose data | correctness | 13 parallel `register.py` runs on a list of 3 | confirmed | the list ended with 10 teams instead of 16; `code/logic.py:33` reads and `:46` writes with no lock |
+| 4 | a line break in the name is accepted and splits the output | security | `python register.py $'Evil\nTeam' 2`; `code/validation.py:9` | confirmed | the output broke into "...Team Evil" and "Team is registered (4/16)."; teams.json stored 'Evil\nTeam' |
+| 5 | run_cases.py asserts nothing; no CLI or hostile-input tests | testing | read `code/run_cases.py` and `code/test_register.py` | confirmed | no `assert` in run_cases.py; no test for "²", control characters or register.py |
+| 6 | "Straße" and "STRASSE" are not duplicates | correctness | registered both on a temporary list | confirmed | both answered registered (4/16, 5/16); `code/logic.py:40` uses `.lower()` |
+| 7 | "٣" (Arabic-Indic three) accepted as 3 | correctness | `python register.py "Night Owls" "٣"` | unsupported | ٣ is the number three, so "a whole number 2 or 3" (contract rule 3) is met; this is correct behaviour, not a defect |
+| 8 | the unavailable message is the fallback for any unknown reason | maintainability | read `code/output.py:5-17` | plausible | true for a future typo, but every reason the code produces today has the right message (T1-T8) |
+| 9 | exit code 1 for both rejected and error | failure handling | read `code/register.py:20` | confirmed | `return 0 if ... "registered" else 1` |
+| 10 | unused `import os` | maintainability | `ruff check --select F code/` | confirmed | `logic.py:3:8: F401` |
 
 ### 6.3 The first fix
 
