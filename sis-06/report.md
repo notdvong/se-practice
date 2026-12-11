@@ -279,7 +279,7 @@ evidence names a file in `code/` or a test case (T1…).
 | 6 | "Straße" and "STRASSE" are not duplicates | correctness | registered both on a temporary list | confirmed | both answered registered (4/16, 5/16); `code/logic.py:40` uses `.lower()` |
 | 7 | "٣" (Arabic-Indic three) accepted as 3 | correctness | `python register.py "Night Owls" "٣"` | unsupported | ٣ is the number three, so "a whole number 2 or 3" (contract rule 3) is met; this is correct behaviour, not a defect |
 | 8 | the unavailable message is the fallback for any unknown reason | maintainability | read `code/output.py:5-17` | plausible | true for a future typo, but every reason the code produces today has the right message (T1-T8) |
-| 9 | exit code 1 for both rejected and error | failure handling | read `code/register.py:20` | confirmed | `return 0 if ... "registered" else 1` |
+| 9 | exit code 1 for both rejected and error | failure handling | read `code/register.py:20` | confirmed | `code/register.py:20`: `return 0 if ... "registered" else 1` |
 | 10 | unused `import os` | maintainability | `ruff check --select F code/` | confirmed | `logic.py:3:8: F401` |
 
 ### 6.3 The first fix
