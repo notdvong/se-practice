@@ -1,0 +1,61 @@
+# sis-06/submission.yml — your declaration for this SIS.
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+
+schema: 1
+assignment: "sis-06"            # do not edit
+
+student:
+  name: Askar Bolat
+  student_id: "25B031178"
+  group: CSCI2208
+  github: notdvong
+
+assistant:
+  tool: Claude (claude.ai)
+  model: Claude Opus 5.5 (claude-opus-5-5)
+
+app:
+  name: Debate Cup sign-up
+  language: python
+  lowcode_platform: Google Sheets
+  starting_version: new
+
+counts:
+  test_cases: 8
+  code_pass: 8
+  lowcode_pass: 8
+  findings: 10
+  findings_confirmed: 7
+  fixes: 2
+  exchanges: 2
+
+decision:
+  selected: code-based
+  release: ready-with-conditions
+
+checker:
+  pass: 22
+  fail: 0
+  error: 0
+  commit: b34536e
+  known_fails: []
+
+review_findings:
+  - "finding 1: code/validation.py crashed on speakers \"²\" (isdigit true, int fails) - confirmed, fixed in 58f83fd, T1-T8 still 8/8"
+  - "finding 4: code/validation.py accepted a line break in a team name and the output split in two - confirmed, fixed in 86a4ccb"
+  - "finding 7: \"٣\" accepted as 3 - unsupported: it is the number three, so contract rule 3 is met"
+  - "finding 3: 13 parallel sign-ups left 10 teams instead of 16 - confirmed, not fixed: the release condition is one sign-up at a time"
+  - "T4 low-code: a cut cell turned row 25's formula into #REF! and rejected every speaker count, with no visible error"
+
+honesty:
+  tests_written_first: yes
+  review_was_read_only: yes
+  simulated_never_passed: yes
+  only_own_systems_tested: yes
+  runs_unedited: yes
+  no_secrets_or_personal_data: yes
+  ai_usage_disclosed: yes
