@@ -18,7 +18,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Exact model (with its version, or `not displayed`) | Claude Opus 5.5 (`claude-opus-5-5`) |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML5, CSS3, vanilla JavaScript; no CSS framework, no build step; Apache `.htaccess` on the host |
 | Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh, Russian, English |
-| Hosting (InfinityFree, the subdomain) | |
+| Hosting (InfinityFree, the subdomain) | InfinityFree free hosting, subdomain bolat-askar.infinityfreeapp.com (https://bolat-askar.infinityfreeapp.com) |
 
 ---
 

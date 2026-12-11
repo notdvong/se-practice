@@ -1,6 +1,8 @@
 /* Русские тексты. Те же ключи, что в en.js. */
 window.I18N = window.I18N || {};
 window.I18N.ru = {
+  "site.name": "Болат Аскар",
+
   "meta.home.title": "Болат Аскар | Главная",
   "meta.home.description": "Болат Аскар, студент 2 курса КБТУ SITE: игры, дебаты и как со мной связаться.",
   "meta.about.title": "Болат Аскар | Обо мне",

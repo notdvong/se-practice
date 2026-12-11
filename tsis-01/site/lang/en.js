@@ -1,6 +1,8 @@
 /* English texts. Every visible text has a key; kk.js and ru.js have the same keys. */
 window.I18N = window.I18N || {};
 window.I18N.en = {
+  "site.name": "Bolat Askar",
+
   "meta.home.title": "Bolat Askar | Home",
   "meta.home.description": "Bolat Askar, 2nd-year KBTU SITE student: games, debating and how to reach me.",
   "meta.about.title": "Bolat Askar | About",
