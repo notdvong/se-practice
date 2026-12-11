@@ -1,20 +1,20 @@
 /* English texts. Every visible text has a key; kk.js and ru.js have the same keys. */
 window.I18N = window.I18N || {};
 window.I18N.en = {
-  "site.name": "Bolat Askar",
+  "site.name": "Askar Bolat",
 
-  "meta.home.title": "Bolat Askar | Home",
-  "meta.home.description": "Bolat Askar, 2nd-year KBTU SITE student: games, debating and how to reach me.",
-  "meta.about.title": "Bolat Askar | About",
-  "meta.about.description": "About Bolat Askar: study at KBTU SITE, debating, boxing, cybersport and 8-ball pool.",
-  "meta.projects.title": "Bolat Askar | Projects",
-  "meta.projects.description": "Projects by Bolat Askar: Pygame games, a paint app, PostgreSQL work and security in a team project.",
-  "meta.contact.title": "Bolat Askar | Contact",
-  "meta.contact.description": "Send Bolat Askar a message or report a problem with this site.",
-  "meta.privacy.title": "Bolat Askar | Privacy",
-  "meta.privacy.description": "What this site collects (nothing) and what Bolat chose not to publish.",
-  "meta.notfound.title": "Bolat Askar | Page not found",
-  "meta.notfound.description": "This page does not exist on Bolat Askar's website.",
+  "meta.home.title": "Askar Bolat | Home",
+  "meta.home.description": "Askar Bolat, 2nd-year KBTU SITE student: games, debating and how to reach me.",
+  "meta.about.title": "Askar Bolat | About",
+  "meta.about.description": "About Askar Bolat: study at KBTU SITE, debating, boxing, cybersport and 8-ball pool.",
+  "meta.projects.title": "Askar Bolat | Projects",
+  "meta.projects.description": "Projects by Askar Bolat: Pygame games, a paint app, PostgreSQL work and security in a team project.",
+  "meta.contact.title": "Askar Bolat | Contact",
+  "meta.contact.description": "Send Askar Bolat a message or report a problem with this site.",
+  "meta.privacy.title": "Askar Bolat | Privacy",
+  "meta.privacy.description": "What this site collects (nothing) and what Askar chose not to publish.",
+  "meta.notfound.title": "Askar Bolat | Page not found",
+  "meta.notfound.description": "This page does not exist on Askar Bolat's website.",
 
   "ui.skip": "Skip to content",
   "ui.menu": "Open or close the menu",
@@ -33,7 +33,7 @@ window.I18N.en = {
   "footer.made": "Made with HTML, CSS and JavaScript",
   "footer.email": "E-mail",
 
-  "home.photoAlt": "Portrait of Bolat Askar",
+  "home.photoAlt": "Portrait of Askar Bolat",
   "home.hi": "Hi, I am",
   "home.role": "2nd-year student at KBTU, School of IT and Engineering",
   "home.intro": "I debate, I box, I play cybersport and pool, and I write small games in Python. One day I want to make games for real.",
@@ -49,7 +49,7 @@ window.I18N.en = {
   "interests.pool": "8-ball pool",
 
   "about.title": "About me",
-  "about.lead": "I am Bolat, a second-year student who likes arguments, games and building things that work.",
+  "about.lead": "I am Askar, a second-year student who likes arguments, games and building things that work.",
   "about.studyTitle": "Study",
   "about.study": "I study at KBTU, in the School of Information Technology and Engineering (SITE), and I am in my second year.",
   "about.goalTitle": "Goal",

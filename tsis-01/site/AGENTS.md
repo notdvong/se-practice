@@ -1,7 +1,7 @@
 # AGENTS.md - instructions for AI assistants working on this site
 
 ## Scope
-A static personal website for Bolat Askar (KBTU SITE, 2nd year): pages Home, About, Projects,
+A static personal website for Askar Bolat (KBTU SITE, 2nd year): pages Home, About, Projects,
 Contact (message form + problem report), Privacy and 404, in Kazakh (kk), Russian (ru) and English
 (en), with a dark / light theme. Hosted on InfinityFree (static files, Apache, HTTPS).
 Out of scope: login, database, server-side code, analytics, cookies, external libraries or CDNs.
@@ -19,7 +19,7 @@ Out of scope: login, database, server-side code, analytics, cookies, external li
 - Every image has a translated `alt` (`data-i18n-alt`); every control is reachable with the keyboard.
 - Animations must stop under `prefers-reduced-motion: reduce`.
 - Never add a student ID, phone number, home address, grades, documents, teammates' names, keys or passwords.
-- Every claim about Bolat must be true; projects only from github.com/notdvong.
+- Every claim about Askar must be true; projects only from github.com/notdvong.
 
 ## Acceptance criteria (report section 2.3)
 - AC-01 switching language keeps the page and translates menu, buttons and title (`?lang=xx`).

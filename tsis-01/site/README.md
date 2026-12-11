@@ -1,6 +1,6 @@
-# Bolat Askar - personal website
+# Askar Bolat - personal website
 
-A small static website about me (Bolat Askar, 2nd-year KBTU SITE student) in **Kazakh, Russian and
+A small static website about me (Askar Bolat, 2nd-year KBTU SITE student) in **Kazakh, Russian and
 English**, with a dark and a light theme. Audience: my debate club and my friends.
 
 ## What is in it

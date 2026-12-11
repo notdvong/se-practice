@@ -7,7 +7,7 @@ actor "Debate club member" as C
 actor "Visitor's mail app" as M <<system>>
 R --|> V
 C --|> V
-rectangle "Bolat Askar - personal website" {
+rectangle "Askar Bolat - personal website" {
   usecase "Read Home / About\n(FR-07)" as UC1
   usecase "Browse projects\n(FR-02)" as UC2
   usecase "Switch language kk/ru/en\n(FR-01)" as UC3

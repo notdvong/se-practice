@@ -72,11 +72,11 @@ At least 6 stories:
 | --- | --- |
 | US-01 | As a Kazakh- or Russian-speaking visitor I want to switch the site to my language on any page so that I can read everything without a translator. |
 | US-02 | As a friend I want to see the projects Bolat has made, with what he did and the technologies, so that I can see what he builds and try his games. |
-| US-03 | As a member of Bolat's debate club I want to send Bolat a message from the site so that I can contact him without knowing his phone number. |
-| US-04 | As a visitor who found a broken link or a wrong translation I want to report the problem so that Bolat can fix it. |
+| US-03 | As a member of Askar's debate club I want to send Askar a message from the site so that I can contact him without knowing his phone number. |
+| US-04 | As a visitor who found a broken link or a wrong translation I want to report the problem so that Askar can fix it. |
 | US-05 | As a visitor reading at night I want to switch to a dark theme so that the page is comfortable for my eyes, and I want it to stay dark when I come back. |
 | US-06 | As a phone user I want a compact menu and readable pages so that I can browse the whole site on a small screen. |
-| US-07 | As a visitor I want to read about Bolat's study, interests and goals so that I know who he is. |
+| US-07 | As a visitor I want to read about Askar's study, interests and goals so that I know who he is. |
 | US-08 | As a privacy-conscious visitor I want to know what the site collects so that I can trust the forms. |
 | US-09 | As a visitor who mistyped an address I want a helpful error page so that I can get back to the site. |
 
@@ -149,7 +149,7 @@ is optional: a question you asked me, and the answer, if any.
 
 | Detail | Decision | Why |
 | --- | --- | --- |
-| Full name (Bolat Askar) | public | needed so my debate club and friends know whose site it is |
+| Full name (Askar Bolat; Askar is my first name, Bolat my surname) | public | needed so my debate club and friends know whose site it is |
 | Photograph of me (background removed) | public | helps friends recognise me; the room behind me is removed, so nothing about my home is shown; no other person in it |
 | University, school and year (KBTU, SITE, 2nd year) | public | tells friends from outside university where I study |
 | Interests (debating, boxing, cybersport, 8-ball pool) | public | shows who I am beyond study |
