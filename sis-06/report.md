@@ -1,7 +1,7 @@
 # SIS #06 — Report
 
 **Name:** Askar Bolat
-**Group:** 
+**Group:** CSCI2208
 **Date:** 2026-12-11
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -299,24 +299,49 @@ The re-test (the real output, or the T-cases run again and their results):
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | `code/validation.py` (name and speakers rules), `code/output.py` (what is printed); ran hostile input against my own CLI (§7.3 DAST) | issue | the speakers value "²" crashes the program with `ValueError` (`str.isdigit()` accepts superscript digits, `validation.py:15`); a name with a line break is accepted and splits the printed line in two (`validation.py: clean_name` only trims the ends) |
+| Injection or XSS | the code paths where the team name goes: JSON file (`logic.py: save_teams`, `json.dump`), terminal (`output.py: render`); no HTML, no SQL, no shell | ok | `<script>alert(1)</script>` and `"; DROP TABLE teams; --` are stored as plain JSON strings and printed as text (§7.3 DAST); nothing interprets them. They would become XSS only if a future web page showed the list with `innerHTML` |
+| Permissions | who can change the data: code: anyone who can write `data/teams.json` on the machine; low-code: whoever has edit access to the sheet | ok | code: the file is in my repository, run locally only; low-code: an editor can also overwrite formula cells (§4.4); edit access: (to check with the Share setting) |
+| Public sharing | the Google Sheet's Share settings; the repository visibility | (to check) | the sheet's Share setting: (to check); the repository is public but holds only fictional team names, no personal data |
+| Secrets | the code and the export for keys, passwords, tokens; `ruff --select S` (bandit rules) | ok | no secret is needed (no API, no database login); `grep -rniE "password|token|secret|api_key"` in `code/` and `lowcode/` finds nothing; ruff S: "All checks passed!" |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | Static analysis: reading the source code (by hand or with a tool) for dangerous patterns, without running it | `ruff check --select S` (ruff 0.16.9, the flake8-bandit security rules: eval, exec, shell=True, pickle, hard-coded passwords, ...) over `code/`, plus reading `validation.py` and `logic.py` by hand | ruff: "All checks passed!" (0 security findings); by hand I found that `isdigit()` accepts "²" and that names may contain line breaks |
+| DAST | Dynamic testing: running my own program and feeding it hostile or strange input to see how it behaves | `python register.py` on a temporary copy of the list with 10 hostile inputs: an HTML script tag, an SQL string, a 100 000-character name, -2, a 20-digit number, "²", "٣" (Arabic-Indic three), a name with a line break, `../../etc/passwd`, `__proto__` | 2 defects: "²" → crash with `ValueError` traceback; "Evil\nTeam" registered and the output line broken in two. The rest was rejected or stored as harmless text; "٣" was accepted as 3 (output below) |
+| SCA | Software composition analysis: checking the third-party packages a project uses for known vulnerabilities | looked for dependencies: there is no `requirements.txt`, `pyproject.toml` or `package.json`; every import is from the Python standard library (`json`, `os`, `argparse`, `sys`, `tempfile`, `shutil`, `unittest`) | n/a: no third-party dependencies, so there is nothing for `pip-audit` to check; the low-code side runs on Google's servers, which I am not allowed to scan |
+
+```text
+\<script\>alert\(1\)\</script\>          speakers=2                      -> registered | registered | Team <script>alert(1)</script> is registered (4/16).
+\"\;\ DROP\ TABLE\ teams\;\ --           speakers=2                      -> registered | registered | Team "; DROP TABLE teams; -- is registered (5/16).
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA   speakers=2                      -> rejected | invalid_name | Enter a team name of 2 to 30 characters.
+Night\ Owls                              speakers=-2                     -> rejected | invalid_speakers | A team has 2 or 3 speakers.
+Night\ Owls                              speakers=99999999999999999999   -> rejected | invalid_speakers | A team has 2 or 3 speakers.
+Night\ Owls                              speakers=²                     -> ValueError: invalid literal for int() with base 10: '²'
+Night\ Owls                              speakers=٣                     -> registered | registered | Team Night Owls is registered (6/16).
+$'Evil\nTeam'                            speakers=2                      -> Team is registered (7/16).
+../../etc/passwd                         speakers=3                      -> registered | registered | Team ../../etc/passwd is registered (8/16).
+__proto__                                speakers=2                      -> registered | registered | Team __proto__ is registered (9/16).
+--- list after the run:
+['Red Lions', 'Blue Foxes', 'Iron Owls', '<script>alert(1)</script>', '"; DROP TABLE teams; --', 'Night Owls', 'Evil\nTeam', '../../etc/passwd', '__proto__']
+```
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+
+The assistant (Claude in a claude.ai session with a Linux workspace) could read every file of my
+`se-practice` repository, run shell commands in its own sandbox, write files there and push to my
+GitHub repository with a token limited to that repository; it could not reach my laptop or my
+Google account, so the Google Sheet was built and tested only by me. For the review (§6.1) I told
+it in the prompt that it may not change any file, and I checked `git status` afterwards. Prompt
+injection: the program itself has no AI in it, so a team name typed by a user never reaches a
+model at run time. The only path is during development: if I paste team names or the CSV export
+into the chat, text such as "ignore your instructions" in a team name would be read by the
+assistant as part of my message. I treat such data as data and check every change it proposes.
 
 ---
 
@@ -337,12 +362,12 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 8/8 | 8/8 | §5: every T1-T8 verdict PASS on both sides; code by `python run_cases.py` (1e82659), low-code in rows 5-27 of the Register tab (`lowcode/debate-cup-signup-Register.csv`) |
+| Customization | any rule or message in plain Python, plus a unit test for it: 7 unit tests and a T1-T8 runner exist | limited to what formulas can do: a formula cannot write, so "add to the list" became "a row that says registered" (§4.3); one rule is one long nested `IF` in column D | §3.1, §4.2, §4.3; the D2 formula is 7 nested `IF`s in one cell (`evidence/lowcode-formula.png`) |
+| Maintainability | one change is a diff in git; ruff runs over the code; rules split over three files | a cut-and-paste silently turned row 25's formula into `#REF!` and it rejected every speaker count, with no error shown in the cell and no diff to notice it (§4.3) | `evidence/lowcode-defect-ref.png`; `lowcode/debate-cup-signup-Register-before-fix.csv` row 25 ("2" → invalid_speakers); fixed by re-copying C24:F24 |
+| Security controls | input validation in `validation.py`, tests; SAST (ruff S) clean; DAST found 2 defects that can be fixed and re-tested in code (§7.3) | Google account login and Share settings only; anyone with edit access can overwrite a formula or an old row; no input validation before a cell is typed into | §7.2, §7.3, §4.4 |
+| Portability / versioning | plain files in git: every change since 829cd1f is a commit; runs anywhere with Python 3.8+ | lives in my Google account; versions only in Sheets' own history, not in git; the export (.xlsx/.csv) is a snapshot, and `SWITCH` turned into `#NAME?` when I opened the export in LibreOffice | `git log` of sis-06; `lowcode/` exports; LibreOffice recalculation of the .xlsx |
+| Cost | free: Python and git, no packages | free: Google Sheets on a free personal Google account | §1, §4.1 |
 
 ### 8.3 My selection
 
