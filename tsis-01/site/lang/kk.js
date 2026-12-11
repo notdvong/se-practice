@@ -63,6 +63,7 @@ window.I18N.kk = {
   "projects.title": "Жобалар",
   "projects.lead": "Өзім жасаған жобалар. Барлығының коды GitHub-та бар.",
   "projects.roleLabel": "Менің рөлім:",
+  "projects.viewCode": "Кодты көру",
   "projects.github": "GitHub-тағы кодым",
   "projects.racer.title": "Ultimate Racer",
   "projects.racer.desc": "Мәзірі, баптаулары және ойындар арасында сақталатын рекордтар кестесі бар Pygame жарыс ойыны.",

@@ -135,7 +135,7 @@ is optional: a question you asked me, and the answer, if any.
 | Header, navigation, footer (all pages) | yes | yes | yes | written by me with AI help; owner: me | my own work |
 | Home: greeting, short introduction | yes | yes | yes | written by me; owner: me | my own work |
 | About: education, interests, goal | yes | yes | yes | written by me; owner: me | my own work |
-| Projects: Ultimate Racer, Database Snake, Pygame Paint, PhoneBook (PostgreSQL), Tourism IS security work | yes | yes | yes | my own repositories (github.com/notdvong); Tourism IS is a team project, only my own part is described | my own work; teammates are not named |
+| Projects: Ultimate Racer, Database Snake, Pygame Paint, PhoneBook (PostgreSQL), Tourism IS security work, each PP2 project with a "View the code" link to its folder in github.com/notdvong/PP2_Ask | yes | yes | yes | my own repositories (github.com/notdvong); Tourism IS is a team project, only my own part is described and not linked (its README lists student IDs) | my own work; teammates are not named |
 | Contact form and problem-report form, with validation messages | yes | yes | yes | written by me with AI help | my own work |
 | Privacy statement | yes | yes | yes | written by me | my own work |
 | 404 page | yes | yes | yes | written by me | my own work |
@@ -268,7 +268,7 @@ What you looked for, and what you found and removed. `none found` is a result wh
 | --- | --- |
 | Unused code | the language key `form.problemSubject` in all three files was never used (review finding 5): removed in 2025043; `grep` for every `data-i18n` key against the three files (site_checks.py) finds no missing or extra key |
 | Placeholder text | none found: `grep -rniE "lorem|ipsum|john doe|todo|fixme|example.com" site/` returns only the hint `name@example.com` in the e-mail error message, which is intended |
-| Fabricated claims | none kept: I compared each project text with my repositories (PP2 TSIS1-4 and the Tourism IS README) and confirmed I wrote all four PP2 projects without starter code; the team project lists only my own part; my name order was wrong (Askar is my first name) and was corrected in 025f346 |
+| Fabricated claims | none kept: every PP2 project card now links to its own code folder (TSIS1-TSIS4 of PP2_Ask) so a visitor can check it; I compared each project text with my repositories (PP2 TSIS1-4 and the Tourism IS README) and confirmed I wrote all four PP2 projects without starter code; the team project lists only my own part; my name order was wrong (Askar is my first name) and was corrected in 025f346 |
 | Exposed secrets | none found: `grep -rniE "password|secret|token|api_key|PRIVATE KEY" site/` returns only the rule in AGENTS.md and the word "secrets" in a project description; the forms need no key (mailto) |
 | Unnecessary packages | none found: there is no `package.json`, no `node_modules`, no CDN; the only external URL in `site/` is my GitHub profile |
 
