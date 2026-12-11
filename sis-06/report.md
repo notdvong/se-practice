@@ -20,7 +20,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Low-code platform and plan | Google Sheets, free (free Google account) |
 | Assistant (tool) | Claude (claude.ai) |
 | Exact model (with its version, or `not displayed`) | Claude Opus 5.5 (claude-opus-5-5) |
-| Environment (OS, browser, editor, runtime versions) | |
+| Environment (OS, browser, editor, runtime versions) | Code: Linux 6.18 (Claude workspace), Python 3.13.18, no editor beyond the assistant's file tools; low-code: Google Sheets in Google Chrome on my Windows laptop |
 
 ---
 
