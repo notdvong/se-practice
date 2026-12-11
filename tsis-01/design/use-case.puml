@@ -2,8 +2,8 @@
 ' TSIS 01 - use-case diagram (behaviour)
 left to right direction
 actor "Visitor" as V
-actor "Recruiter" as R
-actor "Community member" as C
+actor "Friend" as R
+actor "Debate club member" as C
 actor "Visitor's mail app" as M <<system>>
 R --|> V
 C --|> V

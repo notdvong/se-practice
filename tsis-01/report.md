@@ -28,8 +28,8 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Target audience | (1) Internship programs and their recruiters, who need to see my study, projects and skills quickly; (2) the debate and esports community, who know me from clubs and teams and want to see who I am and how to reach me. Visitors read Kazakh, Russian or English, on a phone as often as on a laptop. |
-| User goals | Learn who I am (2nd-year SITE student at KBTU, aiming at game development); see my real projects with a short description; contact me or report a problem with the site without needing my phone number; read the site in their own language and theme. |
+| Target audience | My debate club and my friends (including people I play cybersport and pool with): people who already know me a little and want to see who I am, what I build and how to reach me. They read Kazakh, Russian or English, mostly on a phone. |
+| User goals | Learn who I am (2nd-year SITE student at KBTU, debater, aiming at game development); see my real projects with a short description; contact me or report a problem with the site without needing my phone number; read the site in their own language and theme. |
 | Scope | A static personal website of six pages (Home, About, Projects, Contact, Privacy, 404) in Kazakh, Russian and English, with a dark/light theme, a contact form and a problem-report form, hosted on a free InfinityFree subdomain over HTTPS. |
 | Constraints | Free tools only (no bought host, domain or subscription); InfinityFree serves static files and PHP but its free plan cannot send e-mail from PHP, so forms hand the message to the visitor's mail app; no build step; deadline 11 Dec 2026, 23:59. |
 | Risks | Publishing too much personal data; machine-translated Kazakh with mistakes; InfinityFree SSL certificate not issued in time; AI-generated text claiming things I did not do; teammates' names published without permission. |
@@ -71,8 +71,8 @@ At least 6 stories:
 | ID | As a … I want … so that … |
 | --- | --- |
 | US-01 | As a Kazakh- or Russian-speaking visitor I want to switch the site to my language on any page so that I can read everything without a translator. |
-| US-02 | As an internship recruiter I want to see Bolat's projects with his role and technologies so that I can judge his skills quickly. |
-| US-03 | As a member of the debate or esports community I want to send Bolat a message from the site so that I can contact him without knowing his phone number. |
+| US-02 | As a friend I want to see the projects Bolat has made, with what he did and the technologies, so that I can see what he builds and try his games. |
+| US-03 | As a member of Bolat's debate club I want to send Bolat a message from the site so that I can contact him without knowing his phone number. |
 | US-04 | As a visitor who found a broken link or a wrong translation I want to report the problem so that Bolat can fix it. |
 | US-05 | As a visitor reading at night I want to switch to a dark theme so that the page is comfortable for my eyes, and I want it to stay dark when I come back. |
 | US-06 | As a phone user I want a compact menu and readable pages so that I can browse the whole site on a small screen. |
@@ -139,7 +139,7 @@ is optional: a question you asked me, and the answer, if any.
 | Contact form and problem-report form, with validation messages | yes | yes | yes | written by me with AI help | my own work |
 | Privacy statement | yes | yes | yes | written by me | my own work |
 | 404 page | yes | yes | yes | written by me | my own work |
-| My photograph | n/a | n/a | n/a | taken of me, by me / a friend at my request; owner: me | my own photo, no other person in it |
+| My photograph (background removed, on a colour gradient) | n/a | n/a | n/a | a selfie taken by me; owner: me | my own photo, no other person in it |
 | Icons (menu, sun/moon, arrows, GitHub, mail) | n/a | n/a | n/a | inline SVG drawn in the site's code | my own work |
 | Fonts | n/a | n/a | n/a | the visitor's system fonts, nothing downloaded | none needed |
 
@@ -149,9 +149,9 @@ is optional: a question you asked me, and the answer, if any.
 
 | Detail | Decision | Why |
 | --- | --- | --- |
-| Full name (Bolat Askar) | public | needed so recruiters and the community know whose site it is |
-| Photograph of me | public | a normal photo helps people recognise me; no other person in it |
-| University, school and year (KBTU, SITE, 2nd year) | public | the core of the site for internship programs |
+| Full name (Bolat Askar) | public | needed so my debate club and friends know whose site it is |
+| Photograph of me (background removed) | public | helps friends recognise me; the room behind me is removed, so nothing about my home is shown; no other person in it |
+| University, school and year (KBTU, SITE, 2nd year) | public | tells friends from outside university where I study |
 | Interests (debating, boxing, cybersport, 8-ball pool) | public | shows who I am beyond study |
 | E-mail (a separate account for the site) | public | a contact method that is not my personal inbox |
 | GitHub username (notdvong) | public | shows my real code |
