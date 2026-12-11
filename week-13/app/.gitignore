@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+# generated
+node_modules
+dist
+coverage
+*.log
+.vite/
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
