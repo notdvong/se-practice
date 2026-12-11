@@ -503,9 +503,11 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+
+I would select Python code for this feature because the Google Sheet is missing some features and I had some issues with it. The sheet can't really "add to a list", and anyone with edit access can overwrite things. Also the formula broke silently with #REF! and that took some time to detect.
 
 ---
 
