@@ -122,7 +122,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-11 | 4f02440, 02f9024 | none | sitemap, desktop and mobile wireframes (PlantUML salt), use-case and component diagrams, architecture with the language-switch mechanism, 3 design decisions, reused components (none) |
 | CP3 Prototype | 2026-12-11 | 98f5192 (first output), CP3 commit after it | none | audience changed to my debate club and friends (02f9024); first AI output committed unchanged in site/; my photo added with the background removed; setup and the initial prompt recorded. Risks seen: Kazakh and Russian texts need my own review; the back-to-top button shows at the top of the page; InfinityFree SSL not yet issued |
 | CP4 Quality | 2026-12-11 | 83fedbd, ecd7999, 2025043, 025f346 and this commit | none | automated checks (site_checks.py, form_checks.py): first run FAIL (30, sideways scroll in RU/KK), fixed; back-to-top bug fixed; forms.js refactored with tests before and after; agentic review with 9 findings (5 accepted, 1 corrected, 3 rejected); name order corrected (Askar Bolat); translations table; 13 local tests executed; ai-evidence.md with 6 exchanges |
-| CP5 Launch | | | | |
+| CP5 Launch | 2026-12-11 | 0170ddd (site), 98a8f2a (release tag tsis-01-release) and the report commits after it | none | deployed to https://bolat-askar.infinityfreeapp.com over HTTPS, security headers verified in DevTools, tested on desktop and my Samsung S24, user test with my sister led to rewriting 15 Kazakh texts, launch record, deployed checks, reflection. Two later site changes (an About sentence, code links) were tried and reverted, so the live site still equals the release |
 
 ---
 
@@ -453,8 +453,8 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://bolat-askar.infinityfreeapp.com |
-| Final commit | 98a8f2a (tagged; `site/` is identical to 0170ddd, the last commit that changed the site, and is what is on the host) |
-| Release tag | tsis-01-release (GitHub release "TSIS release", on 98a8f2a) |
+| Final commit | 98a8f2a (tagged tsis-01-release as the GitHub release "TSIS release"; `site/` is identical to 0170ddd, the last commit that changed the site, and is what is on the host) |
+| Release tag | tsis-01-release |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: no PHP mail, so the forms use `mailto:`; the server sends `Cache-Control: max-age=2592000` (30 days), so a returning visitor may see an old version until a hard refresh; a free subdomain only; files uploaded by hand through the File Manager (no deployment from git) |
 | Known limitations | the forms need a mail app on the visitor's device and I cannot see messages that were never sent; the header and footer are copied into six HTML files (review finding 4, rejected); the vibe-coding assistant was used on my existing Claude Pro plan (§1), question sent to the instructor; the Kazakh texts were reviewed by me and a native speaker, not by a professional translator |
@@ -477,7 +477,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L1 | The vibe-coding platform was Claude.ai on my Pro plan, a paid personal subscription I already had before this course; I did not buy it for TSIS. I asked the instructor in Teams on 2026-12-11 whether that is acceptable and had no answer before the deadline. I report it instead of writing "free". |
 
 ---
 
@@ -491,3 +491,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+At first I wanted my site for internship programs, but changed my mind because I think I will be doing that later, when I have a little bigger portfolio and some more projects I have laid my hands on, so I decided my site would be for my debate club members and friends, it made my site much more unprofessional and more playful to match the intent that I was going for. The first prompts just described the pages, features like 3 languages, dark and light theme, forms and my projects. I use Claude to vibecode and I have a Pro subscription on it, I did not buy it for this task but I had it before and Im really used to Claude and my github is linked to it and much more stuff, so I dont think it is quite the problem, but more of my choice as the tokens usage were not far away from free version. The grammar on Russian and Kazakh language was poor so I had to check it and change it, my sister helped me test some features and mentioned the bad grammar on the Kazakh version like "Сәлем, мен", which is fixed in the final version. I was planning to use more official photo, but as I mentioned earlier my target audience has changed so has the photo to funny one. I removed the background and kind of made it look similar to the design of the whole site. Several bugs were found while testing, on the phone version the page scrolled sideways, but only in Russian and Kazakh languages, not English. The core problem was the long word "Конфиденциальность", it simply did not fit into the screen. Buttons covered each other, for example the back to top button showed at the top and covered write to me. The 404 page works, the security headers really came and the AI was not sure they would work on InfinityFree. Also wanted to give the repo links to my projects but because it has my student ID and some information I would not want to share, I decided to keep it less info, if anyone was interested they could write me about that and then I would decide if I wanted to give them the info and access. The orange gradient text was faint in light theme and the theme button was not showing which theme is on, that is fixed. For some reasons AI requested to change roles in my project because it thought that I have not done all that by myself, I rejected that because I have done so. AI also suggested using PHP to avoid copying the header into the 6 pages, I rejected that too because adding server code for a small site might be overkill. The email could be spammed, but I had already made a separate email for the site, so I kept it. Im looking forward for next improvements, for example the contact form to be sending the email directly, not opening a mail app. I am also considering the headers suggestion the AI gave me, as It would definitely be better having header in one shared file.
