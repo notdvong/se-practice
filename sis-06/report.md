@@ -515,10 +515,10 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | code: finding 1 ("²" crashed the program), 3 (parallel registrations lose teams), 4 (line breaks in names split the output), 5 (run_cases.py asserts nothing, no CLI or hostile-input tests), 6 (`lower()` instead of `casefold()`), 9 (one exit code for rejected and error), 10 (unused import); low-code: the `#REF!` formula in row 25 that rejected every speaker count (§4.3) |
+| Fixes | finding 1 in 58f83fd and finding 4 in 86a4ccb, each with a unit test (9 tests OK, T1-T8 8/8 after both); low-code row 25 repaired by re-copying the formulas (`evidence/lowcode-formula.png`) |
+| Remaining limitations | no lock or atomic write (findings 2 and 3): two captains registering at the same second can lose a registration, and a crash during a write can empty the list; the message for a name with a control character still only speaks of length; run_cases.py still prints instead of asserting; the sheet cannot really "append" and any editor can overwrite formulas (§4.4) |
+| Residual security risks | the Google Sheet is shared "Anyone with the link" (§7.2), so anyone who gets the link can open it, and change it if the role is Editor; whoever can write `data/teams.json` can change the list without any check; the fixes are only as good as the cases I thought of (DAST covered 10 inputs) |
 
 ### 9.2 Release decision
 
@@ -553,25 +553,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude (claude.ai), 2026-12-11, about 15:27 |
+| Exact model | Claude Opus 5.5 (claude-opus-5-5) |
+| Prompt (summary) | after I chose the feature (debate team sign-up) and Google Sheets: write the contract, the acceptance criteria and T1-T8 first, then the Python version with validation, logic and output in separate files, standard library only, and a guide with the Google Sheets formulas |
+| Output I used | `code/validation.py`, `logic.py`, `output.py`, `register.py`, `run_cases.py`, `test_register.py`, `code/README.md`; the Sheets guide with the four formulas I pasted into the sheet |
+| Problems I found in it | its first D2 formula crashed with `#VALUE!` for "two" (spreadsheet `OR()` evaluates every argument); it was caught when the formula was tested in LibreOffice before I used it. The code passed T1-T8 but later had the defects of §6 (e.g. "²" crashed it) |
+| Changes I made | used the corrected D2 formula; typed my own extra rows; repaired the `#REF!` in row 25 that I caused by cutting a cell; chose my own test names for some rows (§5) |
+| Verification sources | the contract in §2.3; `python run_cases.py` (8/8); `python -m unittest`; the sheet's own results in rows 2-27 and its export in `lowcode/` |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude (claude.ai), 2026-12-11, 16:23 |
+| Exact model | Claude Opus 5.5 (claude-opus-5-5) |
+| Prompt (summary) | my read-only review prompt (§6.1): no file may be changed; check correctness against the contract, security, maintainability, testing and failure handling; give the file, line, why and how to reproduce |
+| Output I used | 10 candidate findings with reproduction steps run on temporary copies; I labelled them myself (7 confirmed, 2 plausible, 1 unsupported) and fixed findings 1 and 4 |
+| Problems I found in it | finding 7 ("٣" accepted as 3) is not a defect: ٣ is the number three, so the contract is met; finding 2 was shown only with a simulated failure; the reviewer is the same assistant that wrote the code, so it is not independent |
+| Changes I made | none to its answer; I chose which findings to fix and which to leave as limitations (3, needs file locking) |
+| Verification sources | `git status` before and after (no change); the reproductions' real output (traceback for "²", the split line for "Evil\nTeam", 10 instead of 16 teams for the parallel run); `ruff check`; the unit tests after the fixes |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
