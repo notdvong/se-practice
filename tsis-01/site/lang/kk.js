@@ -21,6 +21,7 @@ window.I18N.kk = {
   "ui.mainNav": "Негізгі мәзір",
   "ui.language": "Тіл",
   "ui.theme": "Қараңғы және ашық тақырыпты ауыстыру",
+  "ui.newTab": "(жаңа қойындыда ашылады)",
   "ui.top": "Жоғарыға",
 
   "nav.home": "Басты бет",
@@ -95,7 +96,6 @@ window.I18N.kk = {
   "form.send": "Жіберу",
   "form.report": "Хабарлау",
   "form.opening": "Пошта қолданбасы ашылуда… Ештеңе болмаса, emailmetestacc0@gmail.com мекенжайына жазыңыз.",
-  "form.problemSubject": "Problem report",
   "form.messageSubject": "Сайттан хабарлама",
 
   "pages.home": "Басты бет",

@@ -45,6 +45,7 @@
       },
       mail: function (v) {
         return {
+          // Kept in English on purpose (FR-04): every report gets the same subject, so I can filter them in my inbox.
           subject: "Problem report",
           body: "Page: " + v.page + "\nKind: " + v.kind + "\nLanguage: " + (window.I18n ? window.I18n.lang : "") +
                 "\n\n" + v.description

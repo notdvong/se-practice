@@ -21,6 +21,7 @@ window.I18N.ru = {
   "ui.mainNav": "Главное меню",
   "ui.language": "Язык",
   "ui.theme": "Переключить тёмную и светлую тему",
+  "ui.newTab": "(откроется в новой вкладке)",
   "ui.top": "Наверх",
 
   "nav.home": "Главная",
@@ -95,7 +96,6 @@ window.I18N.ru = {
   "form.send": "Отправить",
   "form.report": "Отправить сообщение",
   "form.opening": "Открываю почтовое приложение… Если ничего не произошло, напишите на emailmetestacc0@gmail.com.",
-  "form.problemSubject": "Problem report",
   "form.messageSubject": "Сообщение с сайта",
 
   "pages.home": "Главная",

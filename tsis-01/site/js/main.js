@@ -6,9 +6,13 @@
   // theme switch, remembered in localStorage
   var themeBtn = document.querySelector(".theme-btn");
   if (themeBtn) {
+    // aria-pressed="true" means the dark theme is on, so screen readers announce the current state
+    var syncPressed = function () { themeBtn.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "dark")); };
+    syncPressed();
     themeBtn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
+      syncPressed();
       try { localStorage.setItem("theme", next); } catch (e) { /* storage blocked: works for this page only */ }
     });
   }

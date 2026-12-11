@@ -21,6 +21,7 @@ window.I18N.en = {
   "ui.mainNav": "Main menu",
   "ui.language": "Language",
   "ui.theme": "Switch between dark and light theme",
+  "ui.newTab": "(opens in a new tab)",
   "ui.top": "Back to top",
 
   "nav.home": "Home",
@@ -95,7 +96,6 @@ window.I18N.en = {
   "form.send": "Send",
   "form.report": "Send report",
   "form.opening": "Opening your mail app… If nothing happens, write to emailmetestacc0@gmail.com.",
-  "form.problemSubject": "Problem report",
   "form.messageSubject": "Message from the website",
 
   "pages.home": "Home",
