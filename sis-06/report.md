@@ -284,39 +284,131 @@ evidence names a file in `code/` or a test case (T1…).
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #1
 
-**What I changed, and why:**
+**What I changed, and why:** In `code/validation.py: parse_speakers`, the call `int(raw.strip())` is now inside `try / except ValueError`, so a value that `isdigit()` accepts but `int()` cannot read ("²") gives `None` and therefore `invalid_speakers`, as contract rule 3 says, instead of a crash. "٣" still converts to 3 (finding 7, unsupported). A unit test pins it. Commit 58f83fd.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/test_register.py b/sis-06/code/test_register.py
+index 7f5c418..8fb7400 100644
+--- a/sis-06/code/test_register.py
++++ b/sis-06/code/test_register.py
+@@ -41,6 +41,12 @@ class ContractTests(unittest.TestCase):
+         for bad in ("1", "4", "two", "", "2.5", "-2", True):
+             self.assertEqual(validate("Night Owls", bad)[0], "invalid_speakers", bad)
+ 
++    def test_finding1_superscript_digit_is_invalid_not_a_crash(self):
++        self.assertEqual(validate("Night Owls", "²")[0], "invalid_speakers")
++        d = register(self.path, "Night Owls", "²")
++        self.assertEqual(d["reason"], "invalid_speakers")
++        self.assertEqual(len(self.teams()), 3)
++
+     def test_duplicate_ignores_case_and_spaces(self):
+         register(self.path, "Night Owls", "2")
+         d = register(self.path, "night owls ", "3")
+diff --git a/sis-06/code/validation.py b/sis-06/code/validation.py
+index 5ddd669..ba9fa82 100644
+--- a/sis-06/code/validation.py
++++ b/sis-06/code/validation.py
+@@ -16,7 +16,11 @@ def parse_speakers(raw):
+     if isinstance(raw, int):
+         return raw
+     if isinstance(raw, str) and raw.strip().isdigit():
+-        return int(raw.strip())
++        # isdigit() is also true for "²" and other digits int() cannot read (review finding 1)
++        try:
++            return int(raw.strip())
++        except ValueError:
++            return None
+     return None
+ 
+ 
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ python register.py "Night Owls" "²"
+rejected | invalid_speakers | A team has 2 or 3 speakers.
+exit code: 1
+$ python -m unittest
+Ran 8 tests in 0.003s
+
+OK
+$ python run_cases.py
+T1 | 'Night Owls', '2' | registered | registered | Team Night Owls is registered (4/16). | list: 4
+T2 | 'Argumentative Penguins Society', '3' | registered | registered | Team Argumentative Penguins Society is registered (5/16). | list: 5
+T3 | 'Argumentative Penguins Society!', '2' | rejected | invalid_name | Enter a team name of 2 to 30 characters. | list: 5
+T4 | 'Quiet Storm', '1' | rejected | invalid_speakers | A team has 2 or 3 speakers. | list: 5
+T5 | 'Quiet Storm', 'two' | rejected | invalid_speakers | A team has 2 or 3 speakers. | list: 5
+T6 | 'night owls ', '3' | rejected | duplicate | A team called night owls is already registered. | list: 5
+   (filled the list with 11 more teams: 16 teams)
+T7 | 'Late Comets', '2' | rejected | full | The tournament is full: 16 of 16 teams. | list: 16
+T8 | 'Fresh Start', '2' | error | list_unavailable | Registration is unavailable right now. Nothing was saved; try again later. | file unchanged: True
 ```
+
+T1-T8 all as expected again (8/8), and the unit tests pass.
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #4
 
-**What I changed, and why:**
+**What I changed, and why:** In `code/validation.py: validate`, a name that is not printable (`str.isprintable()` is false for line breaks, tabs and other control characters) is now `invalid_name`, so it can no longer split the printed line or be stored. Spaces inside a name are still allowed. This adds a condition to contract rule 2; the message stays "Enter a team name of 2 to 30 characters.", which does not say why such a name is refused (remaining limitation, §9.1). A unit test pins it. Commit 86a4ccb.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/test_register.py b/sis-06/code/test_register.py
+index 8fb7400..bb2a21f 100644
+--- a/sis-06/code/test_register.py
++++ b/sis-06/code/test_register.py
+@@ -47,6 +47,14 @@ class ContractTests(unittest.TestCase):
+         self.assertEqual(d["reason"], "invalid_speakers")
+         self.assertEqual(len(self.teams()), 3)
+ 
++    def test_finding4_control_characters_are_invalid_name(self):
++        for bad in ("Evil\nTeam", "Tab\tTeam", "Bell\aTeam"):
++            self.assertEqual(validate(bad, "2")[0], "invalid_name", repr(bad))
++        self.assertIsNone(validate("Night Owls", "2")[0])   # spaces inside are still fine
++        d = register(self.path, "Evil\nTeam", "2")
++        self.assertEqual(d["reason"], "invalid_name")
++        self.assertEqual(len(self.teams()), 3)
++
+     def test_duplicate_ignores_case_and_spaces(self):
+         register(self.path, "Night Owls", "2")
+         d = register(self.path, "night owls ", "3")
+diff --git a/sis-06/code/validation.py b/sis-06/code/validation.py
+index ba9fa82..394993d 100644
+--- a/sis-06/code/validation.py
++++ b/sis-06/code/validation.py
+@@ -27,7 +27,8 @@ def parse_speakers(raw):
+ def validate(team_name, speakers):
+     """Returns (reason or None, cleaned name, speakers as int or None)."""
+     name = clean_name(team_name)
+-    if not NAME_MIN <= len(name) <= NAME_MAX:
++    # a line break or other control character would split the printed line (review finding 4)
++    if not NAME_MIN <= len(name) <= NAME_MAX or not name.isprintable():
+         return "invalid_name", name, None
+     count = parse_speakers(speakers)
+     if count not in ALLOWED_SPEAKERS:
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ python register.py $'Evil\nTeam' 2
+rejected | invalid_name | Enter a team name of 2 to 30 characters.
+exit code: 1
+list after: ['Red Lions', 'Blue Foxes', 'Iron Owls']
+$ python -m unittest
+Ran 9 tests in 0.004s
+
+OK
 ```
+
+T1-T8 all as expected again (8/8), and the unit tests pass.
 
 ---
 
