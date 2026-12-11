@@ -301,8 +301,8 @@ The re-test (the real output, or the T-cases run again and their results):
 | --- | --- | --- | --- |
 | Input / output handling | `code/validation.py` (name and speakers rules), `code/output.py` (what is printed); ran hostile input against my own CLI (§7.3 DAST) | issue | the speakers value "²" crashes the program with `ValueError` (`str.isdigit()` accepts superscript digits, `validation.py:15`); a name with a line break is accepted and splits the printed line in two (`validation.py: clean_name` only trims the ends) |
 | Injection or XSS | the code paths where the team name goes: JSON file (`logic.py: save_teams`, `json.dump`), terminal (`output.py: render`); no HTML, no SQL, no shell | ok | `<script>alert(1)</script>` and `"; DROP TABLE teams; --` are stored as plain JSON strings and printed as text (§7.3 DAST); nothing interprets them. They would become XSS only if a future web page showed the list with `innerHTML` |
-| Permissions | who can change the data: code: anyone who can write `data/teams.json` on the machine; low-code: whoever has edit access to the sheet | ok | code: the file is in my repository, run locally only; low-code: an editor can also overwrite formula cells (§4.4); edit access: (to check with the Share setting) |
-| Public sharing | the Google Sheet's Share settings; the repository visibility | (to check) | the sheet's Share setting: (to check); the repository is public but holds only fictional team names, no personal data |
+| Permissions | who can change the data: code: anyone who can write `data/teams.json` on the machine; low-code: whoever has edit access to the sheet | ok | code: the file is in my repository, run locally only; low-code: an editor can also overwrite formula cells (§4.4); the sheet is shared "Anyone with the link" (see Public sharing) |
+| Public sharing | the Google Sheet's Share settings; the repository visibility | issue | the sheet's General access is set to "Anyone with the link" (I changed it from Restricted on 2026-12-11): anyone who gets the link can open it, and as an editor could overwrite formulas or old rows; the repository is public but holds only fictional team names, no personal data |
 | Secrets | the code and the export for keys, passwords, tokens; `ruff --select S` (bandit rules) | ok | no secret is needed (no API, no database login); `grep -rniE "password|token|secret|api_key"` in `code/` and `lowcode/` finds nothing; ruff S: "All checks passed!" |
 
 ### 7.3 SAST, DAST and SCA
@@ -351,10 +351,12 @@ assistant as part of my message. I treat such data as data and check every chang
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 1 | 2 |
+| Implementation | 2 | 6 |
+| Debugging | 0 | 4 |
+| Testing | 1 | 2 |
+
+Code-based: the assistant's wall-clock time between the sis-06 commits (829cd1f 15:28 → 1e82659 15:29 → demo 15:31), so it is machine time, not mine; debugging 0 because T1-T8 passed on the first run (the defects of §6 were found later, in the review). Low-code: my own estimate right after building, about 15 minutes in total; debugging is the `#REF!` repair and the rows I had typed wrongly.
 
 ### 8.2 Comparison matrix
 
