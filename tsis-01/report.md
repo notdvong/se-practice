@@ -13,11 +13,11 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | |
-| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | |
+| Vibe-coding platform and plan (`free` and its name) | Claude.ai (claude.ai chat with code tools), Pro plan: a paid personal subscription I already had, not bought for this course; I asked the instructor in Teams on 2026-12-11 whether it is acceptable |
+| Assistant (tool) | Claude (claude.ai) |
+| Exact model (with its version, or `not displayed`) | Claude Opus 5.5 (`claude-opus-5-5`) |
+| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML5, CSS3, vanilla JavaScript; no CSS framework, no build step; Apache `.htaccess` on the host |
+| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh, Russian, English |
 | Hosting (InfinityFree, the subdomain) | |
 
 ---
@@ -100,11 +100,11 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| Page structure, shared header, footer and navigation | US-06, FR-06, NFR-01, NFR-02 | must | 1 | to do |
-| Three-language texts and the language switch | US-01, FR-01, NFR-07 | must | 1 | to do |
-| Home and About pages | US-07, FR-07 | must | 1 | to do |
-| Projects page with real projects | US-02, FR-02 | must | 1 | to do |
-| Contact form with validation | US-03, FR-03, NFR-05 | must | 1 | to do |
+| Page structure, shared header, footer and navigation | US-06, FR-06, NFR-01, NFR-02 | must | 1 | done |
+| Three-language texts and the language switch | US-01, FR-01, NFR-07 | must | 1 | done |
+| Home and About pages | US-07, FR-07 | must | 1 | done |
+| Projects page with real projects | US-02, FR-02 | must | 1 | done |
+| Contact form with validation | US-03, FR-03, NFR-05 | must | 1 | done |
 | Dark / light theme, remembered | US-05, FR-05 | should | 2 | to do |
 | Problem-report form | US-04, FR-04 | should | 2 | to do |
 | Privacy page and 404 page | US-08, US-09, FR-08, FR-09, NFR-04 | should | 2 | to do |
@@ -119,8 +119,8 @@ is optional: a question you asked me, and the answer, if any.
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-11 | a764af0 | none | baseline, 9 FR, 7 NFR, 9 stories with criteria, backlog in 2 iterations, content inventory, privacy decisions, risks, contact method; draft PR #7 opened |
-| CP2 Design | 2026-12-11 | (this commit, see PR #7) | none | sitemap, desktop and mobile wireframes (PlantUML salt), use-case and component diagrams, architecture with the language-switch mechanism, 3 design decisions, reused components (none) |
-| CP3 Prototype | | | | |
+| CP2 Design | 2026-12-11 | 4f02440, 02f9024 | none | sitemap, desktop and mobile wireframes (PlantUML salt), use-case and component diagrams, architecture with the language-switch mechanism, 3 design decisions, reused components (none) |
+| CP3 Prototype | 2026-12-11 | 98f5192 (first output), CP3 commit after it | none | audience changed to my debate club and friends (02f9024); first AI output committed unchanged in site/; my photo added with the background removed; setup and the initial prompt recorded. Risks seen: Kazakh and Russian texts need my own review; the back-to-top button shows at the top of the page; InfinityFree SSL not yet issued |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -242,12 +242,22 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** 98f5192
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build the first version of my personal website as plain HTML, CSS and JavaScript (no framework, no build step, no external libraries, fonts or CDNs) so it can be uploaded as static files to a free InfinityFree host.
+
+Context: I am Bolat Askar, a 2nd-year student at KBTU, School of IT and Engineering (SITE). I want to work in game development. Interests: debating, boxing, cybersport, 8-ball pool. Audience: my debate club and my friends. Public contact: emailmetestacc0@gmail.com and github.com/notdvong. Never include a student ID, phone number, address, grades or documents.
+
+Requirements (from my report, section 2): FR-01 switch language kk / ru / en on every page, staying on the same page (?lang=xx); FR-02 a Projects page; FR-03 a validated contact form (name, e-mail, message) that opens the visitor's mail app via mailto; FR-04 a problem-report form (page, kind, description) sent the same way with the subject "Problem report"; FR-05 a dark / light theme remembered in localStorage; FR-06 the same menu on every page, a menu button below 768 px, a back-to-top button; FR-07 an About page; FR-08 a privacy statement; FR-09 a 404 page. NFRs: 320-1920 px with no horizontal scroll, Lighthouse accessibility 90+, alt on every image, 4.5:1 contrast in both themes, keyboard accessible, no cookies or trackers, visitor text never inserted as HTML, all texts in one file per language.
+
+Design (report section 4): pages index.html, about.html, projects.html, contact.html, privacy.html, 404.html; css/style.css with CSS variables for both themes; js/main.js (menu, theme, back to top, reveal animations that respect prefers-reduced-motion); js/i18n.js applying data-i18n keys from lang/kk.js, lang/ru.js, lang/en.js and setting html lang, the title and the meta description; js/forms.js for validation and mailto; .htaccess forcing HTTPS and ErrorDocument 404. Style: colourful, with a dark and a light theme, smooth animations. Inline SVG icons only. My photo will be img/bolat.jpg.
+
+Projects (only these, all real): Ultimate Racer (Python, Pygame, racing game with leaderboard and settings); Database Snake (Python, Pygame, PostgreSQL, snake with levels and saved personal best); Pygame Paint (Python, Pygame, drawing app with tools and shapes); PhoneBook (Python, PostgreSQL, procedures and SQL schema); Tourism IS (team project, Go and React: my part was TOTP two-factor login, AES-256-GCM secret encryption, recovery codes, per-IP rate limiting, security headers and the threat model; do not name teammates).
+
+Also write site/README.md (what it is, how to run and deploy, licences) and site/AGENTS.md (scope, commands, conventions, acceptance criteria). Give me all files complete.
 ```
 
 ### 5.2 Clean-up of the generated code
