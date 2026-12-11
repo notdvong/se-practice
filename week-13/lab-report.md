@@ -593,6 +593,14 @@ limit; it allowed editing `booking.test.ts` too, which the task does not need, s
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
+* 77f1bc6 week-13: no reviewer - NO MERGE recorded with the five gates and the evidence trace (report 7, 9.3, 9.4)
+* 87ba835 week-13: issues screenshot, agent-task exchange and my task specification (report 3.2, 9.1, 9.2)
+* de52ecc week-13: AI review classified, regression test strengthened, fix.diff and PR description updated (report 4-6, 8)
+* 18d8e77 week-13: group
+* 2509bea week-13: lab report sections 1-6 (baseline, issues, branch, C1-C7, PR)
+* ffa3a64 week-13: before/after screenshots (CI) and fix.diff
+* bf4d1b9 week-13: baseline with README and .gitignore
+* df43edc Initialize repository
 ```
 
 ### 9.4 The evidence trace
