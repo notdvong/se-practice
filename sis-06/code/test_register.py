@@ -47,6 +47,14 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(d["reason"], "invalid_speakers")
         self.assertEqual(len(self.teams()), 3)
 
+    def test_finding4_control_characters_are_invalid_name(self):
+        for bad in ("Evil\nTeam", "Tab\tTeam", "Bell\aTeam"):
+            self.assertEqual(validate(bad, "2")[0], "invalid_name", repr(bad))
+        self.assertIsNone(validate("Night Owls", "2")[0])   # spaces inside are still fine
+        d = register(self.path, "Evil\nTeam", "2")
+        self.assertEqual(d["reason"], "invalid_name")
+        self.assertEqual(len(self.teams()), 3)
+
     def test_duplicate_ignores_case_and_spaces(self):
         register(self.path, "Night Owls", "2")
         d = register(self.path, "night owls ", "3")

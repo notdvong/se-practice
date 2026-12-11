@@ -27,7 +27,8 @@ def parse_speakers(raw):
 def validate(team_name, speakers):
     """Returns (reason or None, cleaned name, speakers as int or None)."""
     name = clean_name(team_name)
-    if not NAME_MIN <= len(name) <= NAME_MAX:
+    # a line break or other control character would split the printed line (review finding 4)
+    if not NAME_MIN <= len(name) <= NAME_MAX or not name.isprintable():
         return "invalid_name", name, None
     count = parse_speakers(speakers)
     if count not in ALLOWED_SPEAKERS:
