@@ -159,6 +159,7 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- | --- |
 | 4ddab80 | Explain the 120-minute limit for long requests: show the entered minutes and what to do (#8) | #8 |
 | cc4669f | Add a regression test for 121 minutes: C3 code and message, C2 boundary (#9) | #9 |
+| 0f3b3b0 | Pin the exact C3 message and the 23:00 boundary in the regression test (#9) | #9 |
 
 ### 4.3 The changed files
 
@@ -167,7 +168,7 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | `src/validation.ts` | the `too_long` result also returns `durationMinutes` (the entered value); the rule and its order are unchanged | #8 |
 | `src/availability.ts` | `Decision` gets an optional `requestedMinutes`, set only when validation fails with a duration | #8 |
 | `src/messages.ts` | the `too_long` sentence uses `requestedMinutes` and `MAX_DURATION_MINUTES`; the old fixed sentence stays as the fallback | #8 |
-| `src/contract.test.ts` | new block "Week 13 regression, 121 minutes": C3 code and message, C2 boundary, bookings unchanged | #9 |
+| `src/contract.test.ts` | new block "Week 13 regression, 121 minutes": C3 code and the exact message, the 23:00 + 121 boundary (still `invalid_time`), C2 boundary, bookings unchanged (the exact message and the 23:00 case added after the AI review, findings T1 and T2) | #9 |
 
 ### 4.4 The message, before and after
 
@@ -205,12 +206,12 @@ The regression test (file and test name):
 
 <!-- e.g. src/request.test.ts, "C3: 121 minutes is too_long and says the limit". Write below this line -->
 
-`src/contract.test.ts`, block "Week 13 regression, 121 minutes": "C3: 121 minutes is too_long and says the limit", plus "C2: 120 minutes, the limit, is still available" and "C3: the change leaves the bookings unchanged".
+`src/contract.test.ts`, block "Week 13 regression, 121 minutes": "C3: 121 minutes is too_long and says the limit" (code `too_long`, `requestedMinutes` 121 and the exact sentence), plus "C3 boundary: 23:00 + 121 min ends after 24:00, so it stays invalid_time with the old message", "C2: 120 minutes, the limit, is still available" and "C3: the change leaves the bookings unchanged". The exact-sentence check and the 23:00 case were added in 0f3b3b0 after the AI review (§8.2, T1 and T2).
 
 The test command and its **real** output on the branch:
 
 ```text
-$ npm run test:unit   (GitHub Actions run 48762117200, commit cc4669f, Node 22, ubuntu-latest)
+$ npm run test:unit   (GitHub Actions run 48775204556, commit 0f3b3b0, Node 22, ubuntu-latest)
 > smart-campus-room-checker@1.0.0 test:unit
 > vitest run --reporter=verbose
 
@@ -259,6 +260,7 @@ $ npm run test:unit   (GitHub Actions run 48762117200, commit cc4669f, Node 22, 
  ✓ src/contract.test.ts > rule order and hostile input > a request that touches B1 at its end is available (11:00-12:00)
  ✓ src/contract.test.ts > rule order and hostile input > a malformed time is invalid_time
  ✓ src/contract.test.ts > Week 13 regression, 121 minutes > C3: 121 minutes is too_long and says the limit
+ ✓ src/contract.test.ts > Week 13 regression, 121 minutes > C3 boundary: 23:00 + 121 min ends after 24:00, so it stays invalid_time with the old message
  ✓ src/contract.test.ts > Week 13 regression, 121 minutes > C2: 120 minutes, the limit, is still available
  ✓ src/contract.test.ts > Week 13 regression, 121 minutes > C3: the change leaves the bookings unchanged
  ✓ src/explain.test.ts > explainAvailability — E1-E9 > E8 F4: an adapter that never answers times out into the fallback
@@ -273,10 +275,12 @@ $ npm run test:unit   (GitHub Actions run 48762117200, commit cc4669f, Node 22, 
  ✓ src/explain.test.ts > explainAvailability — review findings > V4 F2: an unavailable status with a sentence that still invites booking is replaced by the fallback
 
  Test Files  3 passed (3)
-      Tests  54 passed (54)
-   Start at  10:17:04
-   Duration  441ms (transform 246ms, setup 0ms, collect 324ms, tests 88ms, environment 0ms, prepare 254ms)
+      Tests  55 passed (55)
+   Start at  11:40:28
+   Duration  355ms (transform 169ms, setup 0ms, collect 260ms, tests 71ms, environment 0ms, prepare 168ms)
 ```
+
+The first run of the branch (cc4669f, run 48762117200) had 54 passed; 0f3b3b0 adds the 23:00 case: 55 passed.
 
 ### 5.3 Before and after
 
@@ -303,6 +307,42 @@ on the page, including B1 and B2 in "Existing bookings", is the same.
 The description as it stands on GitHub, pasted:
 
 ```text
+## Problem
+Closes the work of #8 and #9. For 11:30 + 121 minutes the page said only "A booking can last at most 120 minutes." It did not repeat what the student entered or say what to do. No test pinned that message.
+
+## Changed files
+- `week-13/app/src/validation.ts`: the `too_long` result also returns the entered duration (#8).
+- `week-13/app/src/availability.ts`: `Decision.requestedMinutes` carries it to the message, for `too_long` only (#8).
+- `week-13/app/src/messages.ts`: new `too_long` sentence: entered minutes, the 120-minute limit, what to do (#8).
+- `week-13/app/src/contract.test.ts`: regression tests "C3: 121 minutes is too_long and says the limit" (exact sentence), "C3 boundary: 23:00 + 121 min ends after 24:00, so it stays invalid_time with the old message", "C2: 120 minutes, the limit, is still available", "C3: the change leaves the bookings unchanged" (#9). The exact sentence and the 23:00 case were added after the AI review (0f3b3b0).
+
+Booking rules, their order and the bookings B1/B2 are not touched.
+
+## Test evidence
+`npm run test:unit` in CI (Node 22): baseline bf4d1b9 51 passed; this branch cc4669f 54 passed; after the AI-review test fixes 0f3b3b0 **55 passed (55)**.
+
+| Case | Input | Before | After |
+| --- | --- | --- | --- |
+| C1 | 11:30, 0 min | invalid_time | invalid_time |
+| C2 | 11:30, 120 min | available | available |
+| C3 | 11:30, 121 min | too_long: "A booking can last at most 120 minutes." | too_long: "121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings." |
+| C4 | 10:30, 60 min | overlap | overlap |
+| C5 | 11:30, 60 min, blocked | room_blocked | room_blocked |
+| C6 | 13:00, 60 min | available | available |
+| C7 | bookings after C1-C6 | unchanged | unchanged |
+
+Screenshots: `week-13/evidence/before.png`, `week-13/evidence/after.png`.
+
+## Risks
+- A UI test or a copy that compares the old sentence word for word would now differ (none in this repo; checked with grep).
+- `requestedMinutes` is set only for `too_long`; any other code path still uses the fixed messages.
+- The entered number is shown back as plain React text, never as HTML.
+
+---
+_Generated by [Claude Code](https://claude.ai/code)_
+
+```
+
 ## Problem
 Closes the work of #8 and #9. For 11:30 + 121 minutes the page said only "A booking can last at most 120 minutes." It did not repeat what the student entered or say what to do. No test pinned that message.
 
@@ -383,13 +423,38 @@ Copy each comment as written. **Changed:** what you changed in reply, or `no` an
 What you sent, exactly (and what you attached: the diff):
 
 ```text
-(paste here)
+Review this pull request diff in read-only mode: do not rewrite or modify any file. Review it three times, as three reviewers: a security reviewer (permissions, secrets, input risks), a performance reviewer (unnecessary work, regressions) and a test reviewer (missing cases, weak assertions). For each finding give the file and line, a severity (high, medium or low) and the evidence. The diff is week-13/evidence/fix.diff on the week-13 branch.
+
+[attached: week-13/evidence/fix.diff, 94 lines, read by the assistant from the repository]
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+Read-only review of week-13/evidence/fix.diff (PR #10, fix/duration-feedback at cc4669f). I changed no file: `git status` is clean before and after. I read the diff plus the code around it on the branch, and compared against the CI runs (baseline 51 tests, branch 54 tests, C1–C7 with identical codes).
+
+Reviewer 1: security (permissions, secrets, input risks)
+
+| S1 | messages.ts:30 | low | The message now repeats user input (requestedMinutes) back to the student, which is a classic injection spot. Here the risk is low: the value is a number, not the raw text. | validation.ts only reaches line 56 after parseDuration accepted a plain decimal and Number.isInteger passed. App.tsx:42 puts the message in React state, which renders as text, not HTML. The existing test with duration "<img src=x onerror=alert(1)>" still gives invalid_time. |
+| S2 | validation.ts:56 | low | The number echoed could be very large or odd ("99999999999999999999 minutes is too long"). | A huge duration never reaches too_long: rule 1 (end > DAY_END, validation.ts before line 56) returns invalid_time first. So requestedMinutes is at most about 1439 − start. This one is probably a non-issue; check it with a case like 23:00 + 121 min. |
+| S3 | whole diff | low | No permissions, secrets, network calls or new dependencies were added. | The diff touches 4 files in app/src/ only. package.json is unchanged. |
+
+Reviewer 2: performance (unnecessary work, regressions)
+
+| P1 | messages.ts:2 | low | A new import from validation.ts into messages.ts adds a dependency between display and validation, which could become an import cycle later. It costs nothing at run time today. | validation.ts imports only types from availability.ts. The CI build (vite build, 32 modules) succeeded and there's no cycle warning. |
+| P2 | availability.ts:64–68 | low | One extra branch and object for every invalid request. That's negligible work, and no behaviour regression. | CI: the C1–C7 reason codes are identical before and after, and the suite went from 51 to 54 passed with 0 failed. |
+
+Reviewer 3: tests (missing cases, weak assertions)
+
+| T1 | contract.test.ts:76–79 | medium | Weak assertions. Three toContain checks pass even if the sentence is reworded around them or gains extra wrong text. Issue #9 asks for a test that "fails if the message changes", and this one doesn't fully. | e.g. "121 minutes... at most 120 minutes ... Choose 120 minutes or less or not" would still pass. toBe(<the exact sentence>) would pin it. |
+| T2 | contract.test.ts (missing) | medium | Missing boundary case: a long request near midnight, e.g. 23:00 + 121 min, ends after 24:00, so it must stay invalid_time with the old message and no requestedMinutes. No test pins that the new field appears only for too_long. | No test in the diff sets a start where start + duration > 1440. |
+| T3 | messages.ts:29 | low | The fallback (too_long without requestedMinutes → the old fixed sentence) is never tested. | Every test that reaches too_long goes through validateRequest, which now always sets the duration. |
+| T4 | App.tsx (not in diff) | low | No UI test: only the CI screenshot shows the page displaying the new message. | vitest runs in the node environment on src/**/*.test.ts only (vite.config.ts). |
+| T5 | contract.test.ts:81–84 | low | "C3: the change leaves the bookings unchanged" duplicates the existing T8 check. It's harmless, but it adds little. | contract.test.ts:40 already checks B1 and B2 after T1–T7. |
+
+Summary: no high-severity finding. The change is focused, with no secrets, no rule changes and no regressions. The most useful points are T1 (weak assertions) and T2 (the missing midnight boundary).
+
+Your turn (§8.2, graded as your judgement): pick at least three, with at least one from each reviewer, and label each confirmed (you checked it), unverified (not shown yet), or unsupported (the code contradicts it). Want my reasoning on which to pick, like for SIS?
 ```
 
 ### 8.2 The findings, classified
@@ -399,9 +464,11 @@ The answer, unedited:
 
 | Reviewer | Finding | File and line | Severity | Classification | What I checked |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
-| | | | | | |
-| | | | | | |
+| security | S2: the echoed duration could be a huge number | app/src/validation.ts:56 | low | unsupported | ran 11:30 + 99999999999999999999 and 23:00 + 121 on a copy of the branch: both give `invalid_time` with no `requestedMinutes`, because rule 1 (end after 24:00) comes first, so `too_long` only ever shows 121 to about 1439 |
+| performance | P2: no regression from the extra branch | app/src/availability.ts:64 | low | confirmed | CI runs 48762001108 (baseline, 51 passed) and 48762117200 (branch, 54 passed, 0 failed); C1-C7 reason codes identical before and after (§5.1) |
+| performance | P1: the new import could create an import cycle later | app/src/messages.ts:2 | low | unverified | the CI build of the branch succeeded with no cycle warning; `validation.ts` imports only types; a cycle would show only if validation.ts ever imported messages.ts |
+| tests | T1: `toContain` assertions do not pin the message | app/src/contract.test.ts:76 | medium | confirmed | read lines 76-79: three `toContain`, no exact comparison; a reworded sentence keeping those words would still pass |
+| tests | T2: no test for a long request ending after 24:00 | app/src/contract.test.ts:73 | medium | confirmed | no test in the diff has start + duration > 1440; the behaviour itself is right (23:00 + 121 → `invalid_time`, old message), but nothing pins it |
 
 ---
 
