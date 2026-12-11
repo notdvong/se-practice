@@ -1,0 +1,100 @@
+diff --git a/week-13/app/src/availability.ts b/week-13/app/src/availability.ts
+index 37e937a..f550177 100644
+--- a/week-13/app/src/availability.ts
++++ b/week-13/app/src/availability.ts
+@@ -55,11 +55,18 @@ export type Decision = {
+   overlapsWith?: Booking;
+   /** The checked interval in minutes, when the input was valid. */
+   interval?: { start: number; end: number };
++  /** The duration the student entered, for the too_long message only (Issue #8). */
++  requestedMinutes?: number;
+ };
+ 
+ export function checkAvailability(request: ContractRequest, bookings: readonly Booking[]): Decision {
+   const validated = validateRequest(request);
+-  if (!validated.ok) return { isAvailable: false, reasonCode: validated.reasonCode };
++  if (!validated.ok) {
++    const { reasonCode, durationMinutes } = validated;
++    return durationMinutes === undefined
++      ? { isAvailable: false, reasonCode }
++      : { isAvailable: false, reasonCode, requestedMinutes: durationMinutes };
++  }
+ 
+   const { start, end } = validated.request;
+   const interval = { start, end };
+diff --git a/week-13/app/src/contract.test.ts b/week-13/app/src/contract.test.ts
+index 5873cb2..f26b146 100644
+--- a/week-13/app/src/contract.test.ts
++++ b/week-13/app/src/contract.test.ts
+@@ -67,3 +67,28 @@ describe('rule order and hostile input', () => {
+     expect(validateRequest({ start: '25:00', durationMinutes: 30, now: '09:00' })).toEqual({ ok: false, reasonCode: 'invalid_time' });
+   });
+ });
++
++// Issue #9: regression test for the 121-minute message (Issue #8). It fails if the code or the message changes.
++describe('Week 13 regression, 121 minutes', () => {
++  test('C3: 121 minutes is too_long and says the limit', () => {
++    const d = run({ durationMinutes: '121' });
++    expect(d).toMatchObject({ isAvailable: false, reasonCode: 'too_long', requestedMinutes: 121 });
++    // AI review T1: pin the whole sentence, so any change to it fails this test.
++    expect(messageFor(d)).toBe(
++      '121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.',
++    );
++  });
++  test('C3 boundary: 23:00 + 121 min ends after 24:00, so it stays invalid_time with the old message', () => {
++    // AI review T2: the new field and message belong to too_long only.
++    const d = run({ start: '23:00', durationMinutes: '121' });
++    expect(d).toEqual({ isAvailable: false, reasonCode: 'invalid_time' });
++    expect(messageFor(d)).toBe('Enter a duration from 1 to 120 minutes, as a whole number, that ends by 24:00.');
++  });
++  test('C2: 120 minutes, the limit, is still available', () => {
++    expect(run({ durationMinutes: '120' })).toMatchObject({ isAvailable: true, reasonCode: 'available' });
++  });
++  test('C3: the change leaves the bookings unchanged', () => {
++    run({ durationMinutes: '121' });
++    expect(JSON.stringify(BOOKINGS)).toBe(snapshot);
++  });
++});
+diff --git a/week-13/app/src/messages.ts b/week-13/app/src/messages.ts
+index a02a5cc..881aa27 100644
+--- a/week-13/app/src/messages.ts
++++ b/week-13/app/src/messages.ts
+@@ -1,4 +1,5 @@
+ import type { Decision, ReasonCode } from './availability';
++import { MAX_DURATION_MINUTES } from './validation';
+ 
+ /** Part of the UI display: the sentence the student sees for each reason code (SC6). Plain text only. */
+ export function formatTime(minutes: number): string {
+@@ -24,5 +25,9 @@ export function messageFor(decision: Decision, roomLabel = 'Room A-101'): string
+   }
+   if (reasonCode === 'overlap') return 'Overlaps an existing booking.';
+   if (reasonCode === 'available') return `${roomLabel} is available.`;
++  // Issue #8: say what was entered, the limit, and what to do. The reason code stays too_long.
++  if (reasonCode === 'too_long' && decision.requestedMinutes !== undefined) {
++    return `${decision.requestedMinutes} minutes is too long: a booking can last at most ${MAX_DURATION_MINUTES} minutes. Choose ${MAX_DURATION_MINUTES} minutes or less, or split it into two bookings.`;
++  }
+   return FIXED[reasonCode];
+ }
+diff --git a/week-13/app/src/validation.ts b/week-13/app/src/validation.ts
+index b4e5a11..e1f13c4 100644
+--- a/week-13/app/src/validation.ts
++++ b/week-13/app/src/validation.ts
+@@ -15,7 +15,7 @@ export type ValidRequest = { start: number; end: number; now: number; durationMi
+ 
+ export type ValidationResult =
+   | { ok: true; request: ValidRequest }
+-  | { ok: false; reasonCode: Extract<ReasonCode, 'invalid_time' | 'past_time' | 'too_long'> };
++  | { ok: false; reasonCode: Extract<ReasonCode, 'invalid_time' | 'past_time' | 'too_long'>; durationMinutes?: number };
+ 
+ export const MAX_DURATION_MINUTES = 120;
+ export const DAY_END = 24 * 60;
+@@ -52,7 +52,8 @@ export function validateRequest(raw: RawRequest): ValidationResult {
+   if (start <= now) return { ok: false, reasonCode: 'past_time' };
+ 
+   // Rule 3: more than 120 minutes.
+-  if (duration > MAX_DURATION_MINUTES) return { ok: false, reasonCode: 'too_long' };
++  // The entered duration goes back with the code, so the message can repeat it (Issue #8).
++  if (duration > MAX_DURATION_MINUTES) return { ok: false, reasonCode: 'too_long', durationMinutes: duration };
+ 
+   return { ok: true, request: { start, end, now, durationMinutes: duration } };
+ }

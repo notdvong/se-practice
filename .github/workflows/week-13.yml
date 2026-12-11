@@ -1,0 +1,36 @@
+name: Week 13 checks
+
+on:
+  push:
+    branches: [week-13, fix/duration-feedback]
+  pull_request:
+    branches: [week-13]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: week-13/app
+        run: npm install --no-fund
+      - name: Unit tests (npm run test:unit)
+        working-directory: week-13/app
+        run: npm run test:unit
+      - name: Seven cases C1-C7
+        run: npx --yes tsx@4 .github/week-13/cases.ts
+      - name: Type check and build
+        working-directory: week-13/app
+        run: npm run build
+      - name: Screenshot of 11:30 + 121 min
+        run: |
+          cd week-13/app && (npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &) && sleep 4 && cd ../..
+          npm install --no-save --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+          node .github/week-13/shot.mjs http://localhost:4173/ SCREENSHOT-${{ github.sha }}

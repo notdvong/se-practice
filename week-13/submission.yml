@@ -1,0 +1,58 @@
+# week-13/submission.yml — your declaration for this lab.
+#
+# Facts only. Every explanation goes in lab-report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+
+schema: 1
+week: "13"
+
+student:
+  name: Askar Bolat
+  student_id: "25B031178"
+  github: notdvong
+
+assistant:
+  tool: Claude
+  model: Claude Opus 5.5 (claude-opus-5-5)
+
+project:
+  starting_point: week-12
+  baseline_commit: bf4d1b9
+  language: ts
+
+workflow:
+  issues: [8, 9]
+  pull_request: 10
+  reviewer: none          # no classmate reviewer was available (lab-report.md 7.1, 9.5)
+  reviewed_pr: none       # no classmate's PR to review (lab-report.md 7.2, 9.5)
+  decision: no-merge
+
+counts:
+  cases_pass: 7
+  findings: 5
+  findings_confirmed: 3
+
+checker:
+  pass: 17
+  fail: 4
+  error: 0
+  commit: e9f7df6
+  known_fails: [A1, L1, L7, L8]
+
+review_findings:
+  - "C3: the message now names 121 and the 120 limit, and C1-C7 kept every reason code, so no booking decision changed"
+  - "T1 (AI test reviewer): toContain let a reworded sentence pass; the test now checks the exact sentence (0f3b3b0)"
+  - "S2 (AI security reviewer) marked unsupported: 99999999999999999999 minutes stops at rule 1 as invalid_time, never too_long"
+  - "Merge gate: no classmate reviewer, so gates 4 and 5 are no and PR #10 stays open as NO MERGE"
+
+honesty:
+  not_self_approved: yes             # never approved by me or a second account; no classmate approved it either (no reviewer)
+  reviewer_never_pushed: yes         # there was no reviewer
+  booking_decisions_unchanged: yes
+  merged_only_through_gate: yes      # not merged: the gate was not met
+  outputs_unedited: yes
+  ai_usage_disclosed: yes
