@@ -1,0 +1,59 @@
+# tsis-01/submission.yml — your declaration for the TSIS (the brief's 04_Demo.txt, as facts).
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# NO CREDENTIALS of any kind: no passwords, no test accounts.
+#
+#     python tests/validate_submission.py
+
+schema: 1
+assignment: "tsis-01"           # do not edit
+
+student:
+  name: Askar Bolat
+  student_id: "25B031178"       # here only: never on the website
+  group: CSCI2208
+  github: notdvong
+
+assistant:
+  tool: Claude (claude.ai)
+  model: Claude Opus 5.5 (claude-opus-5-5)
+
+site:
+  url: https://bolat-askar.infinityfreeapp.com
+  final_commit: 98a8f2a
+  release_tag: tsis-01-release
+  launch_date: 2026-12-11
+  languages: [kk, ru, en]
+  authentication: none
+
+counts:
+  functional_requirements: 9
+  nonfunctional_requirements: 7
+  user_stories: 9
+  acceptance_criteria: 9
+  tests: 14
+  tests_passed: 13
+  exchanges: 6
+
+checker:
+  pass: 25
+  fail: 1
+  error: 0
+  commit: 5f6e828
+  known_fails: [L1]
+
+review_findings:
+  - "NFR-01, T-04: site/css/style.css let the footer and the word Конфиденциальность push the page to 395 px on phones in RU/KK; fixed in 83fedbd, T-05 PASS"
+  - "NFR-03: the light-theme name gradient ended in #f59e0b, about 2.0:1 contrast; changed to #c2410c in 2025043 - accepted"
+  - "AC-02: 'My role: everything' on four projects flagged as unsupported; rejected, I wrote them myself (PP2_Ask TSIS1-TSIS4)"
+  - "NFR-05: site/.htaccess security headers might be skipped on InfinityFree; verified in DevTools on the live site, CSP present - accepted"
+  - "T-14/user test: my sister found the Kazakh too literal ('Сәлем, мен'); 15 strings in site/lang/kk.js rewritten"
+
+honesty:
+  free_plans_only: no           # Claude Pro, a subscription I already had (report 9.3)
+  content_truthful: yes
+  no_private_data_published: yes
+  permissions_obtained: yes
+  translations_reviewed: yes
+  runs_unedited: yes
+  ai_usage_disclosed: yes

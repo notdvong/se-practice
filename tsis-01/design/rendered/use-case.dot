@@ -1,0 +1,17 @@
+digraph usecase {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=9];
+  label="TSIS 01 - use-case diagram (behaviour)\nsource: design/use-case.puml"; labelloc=t; fontsize=14;
+  node [shape=plaintext];
+  V [label="🧍\nVisitor"]; R [label="🧍\nFriend"]; C [label="🧍\nDebate club member"]; M [label="«system»\nVisitor's mail app", shape=box, style="rounded"];
+  subgraph cluster_site { label="Askar Bolat - personal website"; style=rounded; color="#6b21a8"; fontsize=12;
+    node [shape=ellipse, style=filled, fillcolor="#f3e8ff", color="#6b21a8"];
+    UC1 [label="Read Home / About\n(FR-07)"]; UC2 [label="Browse projects\n(FR-02)"]; UC3 [label="Switch language kk/ru/en\n(FR-01)"];
+    UC4 [label="Switch dark/light theme\n(FR-05)"]; UC5 [label="Send a message\n(FR-03)"]; UC6 [label="Report a problem\n(FR-04)"];
+    UC7 [label="Read privacy statement\n(FR-08)"]; UC8 [label="See 404 page\n(FR-09)"]; UCV [label="Validate form fields"];
+  }
+  R -> V [arrowhead=onormal, style=solid, label="is a"]; C -> V [arrowhead=onormal, label="is a"];
+  edge [arrowhead=none];
+  V -> UC1; V -> UC2; V -> UC3; V -> UC4; V -> UC7; V -> UC8; V -> UC6; C -> UC5; R -> UC2;
+  UC5 -> UCV [style=dashed, arrowhead=vee, label="«include»"]; UC6 -> UCV [style=dashed, arrowhead=vee, label="«include»"];
+  UC5 -> M [arrowhead=vee]; UC6 -> M [arrowhead=vee];
+}

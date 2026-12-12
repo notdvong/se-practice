@@ -1,0 +1,29 @@
+@startuml components
+' TSIS 01 - component diagram (structure)
+skinparam componentStyle rectangle
+node "Visitor's browser" {
+  component "HTML pages\nindex, about, projects,\ncontact, privacy, 404" as Pages
+  component "css/style.css\n(themes via CSS variables)" as CSS
+  component "js/main.js\n(menu, theme, back-to-top,\nreveal animations)" as Main
+  component "js/i18n.js\n(language switch,\napplies data-i18n keys)" as I18N
+  component "lang/kk.js, ru.js, en.js\n(all visible texts)" as Lang
+  component "js/forms.js\n(validation, mailto)" as Forms
+  database "localStorage\n(theme, language)" as LS
+}
+node "InfinityFree (HTTPS)" {
+  component ".htaccess\n(HTTPS redirect, 404)" as HT
+  folder "htdocs/ static files" as Files
+}
+component "Visitor's mail app" as Mail
+Pages --> CSS
+Pages --> Main
+Pages --> I18N
+I18N --> Lang
+Pages --> Forms
+Forms --> I18N : validation messages
+Main --> LS
+I18N --> LS
+Forms --> Mail : mailto: link
+HT --> Files
+Files --> Pages : served over HTTPS
+@enduml

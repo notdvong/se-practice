@@ -1,0 +1,19 @@
+digraph components {
+  rankdir=LR; compound=true; fontname="Helvetica"; node [fontname="Helvetica", fontsize=10, shape=component, style=filled, fillcolor="#ffffff", color="#4a4262"]; edge [fontname="Helvetica", fontsize=9, color="#4a4262"];
+  label="TSIS 01 - component diagram (structure)\nsource: design/components.puml"; labelloc=t; fontsize=14;
+  subgraph cluster_browser { label="Visitor's browser"; style="rounded,filled"; fillcolor="#f3e8ff"; color="#6b21a8";
+    Pages [label="HTML pages\nindex, about, projects,\ncontact, privacy, 404"];
+    CSS [label="css/style.css\n(themes via CSS variables)"];
+    Main [label="js/main.js\n(menu, theme, back-to-top,\nreveal animations)"];
+    I18N [label="js/i18n.js\n(language switch,\napplies data-i18n keys)"];
+    Lang [label="lang/kk.js, ru.js, en.js\n(all visible texts)"];
+    Forms [label="js/forms.js\n(validation, mailto)"];
+    LS [label="localStorage\n(theme, language)", shape=cylinder];
+  }
+  subgraph cluster_host { label="InfinityFree (HTTPS)"; style="rounded,filled"; fillcolor="#fde7f3"; color="#be185d";
+    HT [label=".htaccess\n(HTTPS redirect, 404,\nsecurity headers)"]; Files [label="htdocs/\nstatic files", shape=folder];
+  }
+  Mail [label="Visitor's mail app"];
+  Pages -> CSS; Pages -> Main; Pages -> I18N; I18N -> Lang; Pages -> Forms; Forms -> I18N [label="validation\nmessages"];
+  Main -> LS; I18N -> LS; Forms -> Mail [xlabel="mailto: link"]; HT -> Files; Files -> Pages [label="served over HTTPS"];
+}

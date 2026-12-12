@@ -1,0 +1,34 @@
+@startuml use-case
+' TSIS 01 - use-case diagram (behaviour)
+left to right direction
+actor "Visitor" as V
+actor "Friend" as R
+actor "Debate club member" as C
+actor "Visitor's mail app" as M <<system>>
+R --|> V
+C --|> V
+rectangle "Askar Bolat - personal website" {
+  usecase "Read Home / About\n(FR-07)" as UC1
+  usecase "Browse projects\n(FR-02)" as UC2
+  usecase "Switch language kk/ru/en\n(FR-01)" as UC3
+  usecase "Switch dark/light theme\n(FR-05)" as UC4
+  usecase "Send a message\n(FR-03)" as UC5
+  usecase "Report a problem\n(FR-04)" as UC6
+  usecase "Read privacy statement\n(FR-08)" as UC7
+  usecase "See 404 page\n(FR-09)" as UC8
+  usecase "Validate form fields" as UCV
+}
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC7
+V --> UC8
+C --> UC5
+V --> UC6
+R --> UC2
+UC5 ..> UCV : <<include>>
+UC6 ..> UCV : <<include>>
+UC5 --> M
+UC6 --> M
+@enduml
