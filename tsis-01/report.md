@@ -198,15 +198,17 @@ Every page: ?lang=kk | ru | en
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | `design/wireframe-desktop.puml` (PlantUML salt) |
-| Mobile | `design/wireframe-mobile.puml` (PlantUML salt) |
+| Desktop | `design/wireframe-desktop.puml` (PlantUML salt); rendered: `design/rendered/wireframe-desktop.png` |
+| Mobile | `design/wireframe-mobile.puml` (PlantUML salt); rendered: `design/rendered/wireframe-mobile.png` |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case | `design/use-case.puml` |
-| Structure | component | `design/components.puml` |
+| Behaviour | use-case | `design/use-case.puml`; rendered: `design/rendered/use-case.png` |
+| Structure | component | `design/components.puml`; rendered: `design/rendered/components.png` |
+
+The rendered images were added after the defence at the instructor's request; how they were drawn is in `design/rendered/README.md`.
 
 ### 4.3 Architecture
 
